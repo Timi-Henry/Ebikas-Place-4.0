@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ProductCardActions, type ProductCardActionProduct } from "@/components/product-card-actions";
 import { ProductPhoto } from "@/components/product-photo";
 import { getCompareAtPrice, getCurrentPrice, getDiscountPercent, formatPrice } from "@/lib/pricing";
-import { hydrateProductTaxonomy } from "@/lib/product-taxonomy";
 import type { Product } from "@/lib/types";
 
 export type ProductCardModel = {
@@ -15,13 +14,11 @@ export type ProductCardModel = {
   detail?: string;
   rating?: { average: number; count: number };
   priority: boolean;
-  containPhoto: boolean;
 };
 
 export function createProductCardModel(product: Product, options: { priority?: boolean } = {}): ProductCardModel {
   const discount = getDiscountPercent(product);
   const compareAt = getCompareAtPrice(product);
-  const taxonomy = hydrateProductTaxonomy(product);
   const badge: ProductCardModel["badge"] = product.isProjectDemo
     ? { label: "Display only", tone: "sample" }
     : product.stock <= 0
@@ -58,8 +55,7 @@ export function createProductCardModel(product: Product, options: { priority?: b
     badge,
     detail,
     rating,
-    priority: options.priority === true,
-    containPhoto: taxonomy.familyId !== "clothing"
+    priority: options.priority === true
   };
 }
 
@@ -68,18 +64,18 @@ export function ProductCard({ product, sizes }: { product: ProductCardModel; siz
 
   return (
     <article className="product-card retail-card">
+      <div className="product-image retail-card-photo">
+        <ProductPhoto
+          className="product-primary-image"
+          src={actionProduct.imageUrl}
+          alt=""
+          fill
+          priority={product.priority}
+          sizes={sizes || "(max-width: 760px) 64vw, (max-width: 1020px) 25vw, 20vw"}
+        />
+        {badge ? <span className={`retail-card-badge retail-card-badge-${badge.tone}`}>{badge.label}</span> : null}
+      </div>
       <Link className="product-link retail-card-link" href={`/products/${actionProduct.id}`}>
-        <div className={`product-image retail-card-photo${product.containPhoto ? " retail-card-photo-contained" : ""}`}>
-          <ProductPhoto
-            className="product-primary-image"
-            src={actionProduct.imageUrl}
-            alt=""
-            fill
-            priority={product.priority}
-            sizes={sizes || "(max-width: 760px) 64vw, (max-width: 1020px) 25vw, 20vw"}
-          />
-          {badge ? <span className={`retail-card-badge retail-card-badge-${badge.tone}`}>{badge.label}</span> : null}
-        </div>
         <div className="product-content retail-card-content">
           <h3 className="product-title">{actionProduct.name}</h3>
           <span className="retail-card-prices">

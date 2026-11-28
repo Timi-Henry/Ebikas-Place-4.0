@@ -4,11 +4,14 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 224px;
+  aspect-ratio: 1 / 1.12;
+  isolation: isolate;
   border: 1px solid var(--store-border);
   border-radius: 14px;
-  background: var(--store-surface);
+  background: #151c30;
   box-shadow: none;
-  overflow: visible;
+  overflow: hidden;
   transform: none;
 }
 
@@ -19,24 +22,27 @@
 }
 
 .retail-card-link {
+  position: relative;
+  z-index: 1;
   display: flex;
-  flex: 1;
+  flex: 1 0 auto;
   flex-direction: column;
+  justify-content: flex-end;
   min-width: 0;
+  padding-top: 64px;
   border-radius: inherit;
-  color: var(--store-ink);
+  color: #fff;
 }
 
 .retail-card .retail-card-photo {
-  aspect-ratio: 4 / 5;
-  height: auto;
-  min-height: 0;
-  border-radius: 13px 13px 0 0;
-  background: var(--store-surface-soft);
+  position: absolute;
+  inset: 0;
+  aspect-ratio: auto;
+  background: #151c30;
+  pointer-events: none;
 }
 
-.retail-card .product-primary-image { object-fit: cover; }
-.retail-card-photo-contained .product-primary-image { object-fit: contain; }
+.retail-card .product-primary-image { object-fit: cover; object-position: center 35%; }
 
 .retail-card-badge {
   position: absolute;
@@ -73,15 +79,38 @@
 }
 
 .retail-card .product-fav.active { color: var(--store-accent-text); }
-.retail-card .retail-card-content { min-height: 0; gap: 7px; padding: 12px; }
+.retail-card .retail-card-content {
+  position: relative;
+  flex: none;
+  min-height: 0;
+  gap: 4px;
+  padding: 9px 12px;
+}
+
+/* Start the fade above the title and continue it behind the quick action. */
+.retail-card-content::before {
+  position: absolute;
+  z-index: -1;
+  inset: -38px 0 -60px;
+  background: linear-gradient(transparent, rgb(11 16 32 / 82%) 38px, rgb(11 16 32 / 94%));
+  pointer-events: none;
+  content: "";
+}
+
+@supports (backdrop-filter: blur(5px)) {
+  .retail-card-content::before {
+    backdrop-filter: blur(5px);
+    mask-image: linear-gradient(transparent, #000 30px);
+  }
+}
+
 .retail-card .product-title {
   display: -webkit-box;
-  min-height: 2lh;
   margin: 0;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  color: var(--store-ink);
+  color: #fff;
   font-size: clamp(13px, 1.25vw, 16px);
   font-weight: 650;
   line-height: 1.3;
@@ -93,40 +122,47 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: 3px 8px;
-  color: var(--store-ink);
+  color: #fff;
   font-size: clamp(15px, 1.5vw, 20px);
   font-variant-numeric: tabular-nums;
 }
 
-.retail-card-prices del { color: var(--store-muted); font-size: .72em; }
-.retail-card-detail { display: flex; flex-wrap: wrap; gap: 4px 10px; color: var(--store-muted); font-size: 11px; }
+.retail-card-prices del { color: #e4e8f2; font-size: .72em; }
+.retail-card-detail { display: flex; flex-wrap: wrap; gap: 4px 10px; color: #e4e8f2; font-size: 11px; }
 .retail-card-rating { display: inline-flex; align-items: center; gap: 4px; }
-.retail-card-rating svg { color: var(--store-rating); }
+.retail-card-rating svg { color: var(--store-gold); }
 .retail-card-action {
+  position: relative;
+  z-index: 2;
   display: flex;
+  flex: none;
+  align-self: flex-start;
   min-height: 44px;
-  margin: 0 12px 12px;
+  margin: 0 12px 10px;
+  padding: 0 10px;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  border: 1px solid var(--store-border-strong);
+  border: 1px solid rgb(255 255 255 / 48%);
   border-radius: 8px;
-  background: var(--store-surface);
-  color: var(--store-ink);
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
   text-align: center;
 }
 
-.retail-card-action:hover { background: var(--store-surface-soft); }
-.retail-card :is(a, button):focus-visible { outline: 2px solid var(--store-blue); outline-offset: 2px; }
+.retail-card-action:hover { background: rgb(255 255 255 / 18%); }
+.retail-card :is(a, button):focus-visible { outline: 2px solid var(--store-gold); outline-offset: 2px; }
+.retail-card .retail-card-link:focus-visible { outline-offset: -4px; }
 .product-photo-fallback { display: grid; align-content: center; justify-items: center; gap: 8px; color: var(--store-muted); font-size: 12px; text-align: center; }
 .retail-card-photo > .product-photo-fallback,
 .retail-hero-photo .product-photo-fallback,
 .product-gallery-stage .product-photo-fallback,
 .product-image-dialog-stage .product-photo-fallback { position: absolute; inset: 0; }
 .retail-hero-photo .product-photo-fallback { color: #e2e6f2; }
+.retail-card-photo .product-photo-fallback { color: #e2e6f2; }
 
 .retail-hero.market-hero {
   grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);

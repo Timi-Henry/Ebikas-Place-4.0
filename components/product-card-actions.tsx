@@ -38,8 +38,8 @@ export function ProductCardActions({ product }: { product: ProductCardActionProd
       </button>
       {canPurchase ? (
         needsSize ? (
-          <Link className="retail-card-action" href={`/products/${product.id}#purchase`} aria-label={`Choose a size for ${product.name}`}>
-            Choose size
+          <Link className="retail-card-action" href={`/products/${product.id}#purchase`} aria-label={`Buy now: ${product.name}`}>
+            Buy now
           </Link>
         ) : (
           <button
