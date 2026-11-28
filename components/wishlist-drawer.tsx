@@ -43,6 +43,7 @@ export function WishlistDrawer({ open, onClose }: { open: boolean; onClose: () =
                     <button
                       className="qty-btn"
                       type="button"
+                      disabled={item.isProjectDemo}
                       onClick={() => {
                         if (item.sizes?.length) {
                           window.location.href = `/products/${item.id}`;
@@ -50,7 +51,7 @@ export function WishlistDrawer({ open, onClose }: { open: boolean; onClose: () =
                         }
                         addItem(item);
                       }}
-                      aria-label={`Add ${item.name} to cart`}
+                      aria-label={item.isProjectDemo ? `${item.name} is for display only` : `Add ${item.name} to cart`}
                     >
                       <ShoppingBag size={14} />
                     </button>

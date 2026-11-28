@@ -106,7 +106,7 @@ function CartProviderInner({ children }: { children: React.ReactNode }) {
         setItems(
           cartLines.flatMap((line) => {
             const product = productById.get(line.productId);
-            if (!product || product.stock < 1) return [];
+            if (!product || product.isProjectDemo || product.stock < 1) return [];
             if (product.sizes?.length && (!line.selectedSize || !product.sizes.includes(line.selectedSize))) return [];
             if (!product.sizes?.length && line.selectedSize) return [];
             return [{ ...product, selectedSize: line.selectedSize, quantity: Math.min(line.quantity, product.stock, 10) }];
@@ -166,6 +166,10 @@ function CartProviderInner({ children }: { children: React.ReactNode }) {
       subtotal,
       hydrated: hydrationStatus !== "loading",
       addItem(product, selectedSize) {
+        if (product.isProjectDemo) {
+          showToast({ title: "Demo product", message: "This product is for display only.", tone: "info" });
+          return;
+        }
         if (product.stock < 1) {
           showToast({ title: "Out of stock", message: `${product.name} is currently unavailable.`, tone: "warning" });
           return;
@@ -209,7 +213,7 @@ function CartProviderInner({ children }: { children: React.ReactNode }) {
               const next = current.map((item) => ({ ...item }));
               for (const orderItem of orderItems) {
                 const product = productById.get(orderItem.productId);
-                if (!product || product.stock < 1) continue;
+                if (!product || product.isProjectDemo || product.stock < 1) continue;
                 if (product.sizes?.length && (!orderItem.selectedSize || !product.sizes.includes(orderItem.selectedSize))) continue;
                 if (!product.sizes?.length && orderItem.selectedSize) continue;
                 const quantity = Math.min(orderItem.quantity, product.stock, 10);

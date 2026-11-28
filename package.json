@@ -23,23 +23,30 @@
     "cloudinary": "latest",
     "lucide-react": "latest",
     "mongodb": "latest",
-    "next": "15.5.23",
+    "next": "15.5.29",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "zod": "latest"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "latest",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "eslint": "latest",
-    "eslint-config-next": "15.5.23",
+    "eslint-config-next": "15.5.29",
     "typescript": "latest",
     "vitest": "^4.1.10"
   },
   "overrides": {
     "nanoid": "3.3.18",
     "postcss": "8.5.26",
-    "sharp": "0.35.3"
+    "sharp": "0.35.5",
+    "source-map-js": "1.2.4",
+    "@vercel/cli-config": {
+      "zod": "$zod"
+    },
+    "@vercel/queue": {
+      "minimatch": "11.0.9"
+    }
   }
 }

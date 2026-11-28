@@ -1,12 +1,18 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CatalogUnavailableNotice } from "@/components/catalog-unavailable-notice";
-import { ChevronRight, ShieldCheck, Truck } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
 import { ProductBrowser } from "@/components/product-browser";
 import { StoreEffects } from "@/components/store-effects";
 import { primaryCategoryLinks } from "@/lib/business-info";
 import { getProductsResult } from "@/lib/server/products";
+
+export const metadata: Metadata = {
+  title: "Shop",
+  description: "Browse clothing, shoes, bags, and accessories from Ebika’s Place in Lagos."
+};
 
 export default async function ShopPage({
   searchParams
@@ -53,36 +59,26 @@ export default async function ShopPage({
         <StoreEffects />
         <Nav />
         {!catalog.ok ? <CatalogUnavailableNotice framed /> : null}
-        <section className="shop-hero section-frame">
+        <section className="shop-hero retail-shop-hero section-frame">
           <nav className="store-breadcrumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <ChevronRight size={14} />
             <span>Shop</span>
           </nav>
-          <div className="shop-hero-content">
-            <div>
-              <span className="eyebrow">The full collection</span>
-              <h1>Find exactly what fits your style.</h1>
-              <p>Search, sort, and filter every product across clothing, shoes, bags, and accessories.</p>
-            </div>
-            <div className="shop-hero-assurance">
-              <span><Truck size={18} /> Flexible fulfillment</span>
-              <span><ShieldCheck size={18} /> Secure account checkout</span>
-            </div>
-          </div>
-          <div className="shop-category-links" aria-label="Popular categories">
+          <h1>Shop the collection</h1>
+          <nav className="shop-category-links" aria-label="Popular categories">
             {primaryCategoryLinks.map((link) => (
               <Link href={link.href} key={link.value}>{link.label}</Link>
             ))}
-          </div>
+          </nav>
         </section>
         <div className="shop-page">
           {catalog.ok ? (
             <ProductBrowser
               key={browserStateKey}
               products={products}
-              title="Shop all products"
-              eyebrow="Customer catalog"
+              title="Products"
+              eyebrow=""
               initialDepartment={params.department || "all"}
               initialCategory={params.family || params.category || "all"}
               initialSubcategory={params.type || params.subcategory || "all"}

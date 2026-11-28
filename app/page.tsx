@@ -3,8 +3,6 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
-  Clock3,
-  Grid2X2,
   Headphones,
   MapPin,
   ShieldCheck
@@ -16,6 +14,7 @@ import { MemberCta } from "@/components/member-cta";
 import { Nav } from "@/components/nav";
 import { PageVisitCounter } from "@/components/page-visit-counter";
 import { createProductCardModel } from "@/components/product-card";
+import { ProductPhoto } from "@/components/product-photo";
 import { ProductRail } from "@/components/product-rail";
 import { StoreEffects } from "@/components/store-effects";
 import { businessInfo } from "@/lib/business-info";
@@ -43,7 +42,7 @@ export default async function HomePage() {
   ]);
   const products = catalog.ok ? catalog.value : [];
   const featuredProducts = products.filter((product) => product.featured);
-  const heroProducts = (featuredProducts.length ? featuredProducts : products).slice(0, 5);
+  const heroProduct = [...featuredProducts, ...products].find((product) => matchesProductFacets(product, { familyId: "clothing" })) ?? products[0];
   const taggedNew = products.filter((product) => product.badges?.includes("new"));
   const taggedBest = products.filter((product) => product.badges?.includes("best-seller") || (product.reviewCount || 0) > 20);
   const newArrivals = (taggedNew.length ? taggedNew : products.slice(4)).slice(0, 10);
@@ -80,76 +79,43 @@ export default async function HomePage() {
 
         <MarketTicker />
 
-        <section className="market-hero section-frame" id="home">
+        <section className="market-hero retail-hero section-frame" id="home">
           <div className="market-hero-copy">
             <div className="hero-kicker reveal">
-              <span className="pulse-dot" />
               {businessInfo.tagline}
             </div>
             <h1 className="reveal">
-              Your next favorite look is <em>already here.</em>
+              The Lagos <em>Edit.</em>
             </h1>
             <p className="reveal">
-              Shop clothes, shoes, bags, and accessories for women, men, and kids—with clear prices and easy ordering.
+              Everyday essentials and standout styles, with delivery across Lagos or pickup by your rider.
             </p>
             <div className="hero-actions reveal">
-              <Link className="btn-primary btn-primary-large" href="/shop">
+              <Link className="btn-primary btn-primary-large" href="/shop?department=fashion">
                 Shop the collection
                 <ArrowRight size={18} />
               </Link>
-              <a className="btn-ghost btn-ghost-light" href="#categories">
-                <Grid2X2 size={18} />
-                Browse categories
-              </a>
-            </div>
-            <div className="hero-proof-row reveal" aria-label="Shopping benefits">
-              <span><BadgeCheck size={17} /> Curated quality</span>
-              <span><Clock3 size={17} /> Quick ordering</span>
-              <span><Headphones size={17} /> Local support</span>
             </div>
           </div>
 
-          <div className="storefront-window reveal" aria-label="Featured styles">
-            {heroProducts[0] ? (
-              <Link className="window-main" href={"/products/" + heroProducts[0].id}>
-                <Image
-                  src={heroProducts[0].imageUrl}
-                  alt={heroProducts[0].name}
+          {heroProduct ? (
+            <div className="storefront-window retail-hero-photo">
+              <Link className="window-main" href={"/products/" + heroProduct.id}>
+                <ProductPhoto
+                  src={heroProduct.imageUrl}
+                  alt=""
                   fill
                   priority
                   sizes="(max-width: 900px) 92vw, 36vw"
                 />
                 <span className="window-shade" />
                 <span className="window-copy">
-                  <small>{formatTaxonomyLabel(heroProducts[0].category)}</small>
-                  <strong>{heroProducts[0].name}</strong>
-                  <span>{formatPrice(getCurrentPrice(heroProducts[0]))}</span>
+                  <strong>{heroProduct.name}</strong>
+                  <span>{formatPrice(getCurrentPrice(heroProduct))}</span>
                 </span>
               </Link>
-            ) : null}
-            <div className="window-side">
-              {heroProducts.slice(1, 4).map((product, index) => (
-                <Link className={"window-tile window-tile-" + (index + 1)} href={"/products/" + product.id} key={product.id}>
-                  <Image
-                    src={product.imageUrl}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 600px) 44vw, 15vw"
-                  />
-                  <span>{formatTaxonomyLabel(product.category)}</span>
-                </Link>
-              ))}
             </div>
-            <div className="window-delivery-card">
-              <span className="window-delivery-icon"><ShieldCheck size={20} /></span>
-              <span>
-                <strong>Shop with confidence</strong>
-                <small>Secure account checkout</small>
-              </span>
-            </div>
-            <span className="window-orbit window-orbit-one" aria-hidden="true" />
-            <span className="window-orbit window-orbit-two" aria-hidden="true" />
-          </div>
+          ) : null}
         </section>
 
         <section className="commerce-assurance section-frame" aria-label="Why shop with us">
@@ -181,9 +147,9 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="department-grid">
-            {categoryStories.map((category, index) => {
+            {categoryStories.map((category) => {
               const audienceId = "audienceId" in category ? category.audienceId : undefined;
-              const product = products.find((item) => matchesProductFacets(item, { familyId: category.familyId, audienceId })) || heroProducts[index % Math.max(1, heroProducts.length)];
+              const product = products.find((item) => matchesProductFacets(item, { familyId: category.familyId, audienceId }));
               const label = category.shortLabel;
               return (
                 <Link
@@ -192,8 +158,7 @@ export default async function HomePage() {
                   key={category.value}
                 >
                   <span className="department-copy">
-                    <small>{label}</small>
-                    <strong>{category.shortLabel}</strong>
+                    <strong>{label}</strong>
                     <span>{category.copy}</span>
                     <b>Shop now <ArrowRight size={15} /></b>
                   </span>
@@ -223,16 +188,15 @@ export default async function HomePage() {
         {catalog.ok && discountedProducts.length > 0 ? (
           <ProductRail
             products={cardsFor(discountedProducts)}
-            title="Featured deals"
-            eyebrow="Special offers"
-            description="Save on selected products while stock lasts."
+            title="Deals"
+            eyebrow=""
             statusLabel={homepageDealLabel}
             autoScroll
             carouselLabel="discounted products"
             sectionId="sale"
             variant="sale"
             ctaHref="/shop?filter=discounted"
-            ctaLabel="Shop all sale items"
+            ctaLabel="Shop deals"
           />
         ) : null}
 

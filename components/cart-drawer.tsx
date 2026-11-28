@@ -280,33 +280,35 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
                   <strong>Choose delivery method</strong>
                   <p>Choose delivery inside Lagos or send your own rider to pick up from Ebikas Place.</p>
                 </div>
-                <div className="fulfillment-options" role="radiogroup" aria-label="Order fulfillment method">
-                  <button
-                    className={fulfillmentMethod === "store-delivery" ? "active" : ""}
-                    type="button"
-                    role="radio"
-                    aria-checked={fulfillmentMethod === "store-delivery"}
-                    onClick={() => setFulfillmentMethod("store-delivery")}
-                  >
-                    <Truck size={17} />
+                <div className="fulfillment-options" role="group" aria-label="Order fulfillment method">
+                  <label className="retail-fulfillment-choice">
+                    <input
+                      name="fulfillment-method"
+                      type="radio"
+                      value="store-delivery"
+                      checked={fulfillmentMethod === "store-delivery"}
+                      onChange={() => setFulfillmentMethod("store-delivery")}
+                    />
+                    <Truck size={17} aria-hidden="true" />
                     <span>
                       <strong>Have us deliver to you</strong>
                       <small>{fulfillmentPaymentNotes["store-delivery"]}</small>
                     </span>
-                  </button>
-                  <button
-                    className={fulfillmentMethod === "customer-rider" ? "active" : ""}
-                    type="button"
-                    role="radio"
-                    aria-checked={fulfillmentMethod === "customer-rider"}
-                    onClick={() => setFulfillmentMethod("customer-rider")}
-                  >
-                    <MapPin size={17} />
+                  </label>
+                  <label className="retail-fulfillment-choice">
+                    <input
+                      name="fulfillment-method"
+                      type="radio"
+                      value="customer-rider"
+                      checked={fulfillmentMethod === "customer-rider"}
+                      onChange={() => setFulfillmentMethod("customer-rider")}
+                    />
+                    <MapPin size={17} aria-hidden="true" />
                     <span>
                       <strong>Send your own rider</strong>
                       <small>{fulfillmentPaymentNotes["customer-rider"]}</small>
                     </span>
-                  </button>
+                  </label>
                 </div>
               </div>
               {fulfillmentMethod === "customer-rider" ? (
@@ -460,10 +462,17 @@ export function CartDrawer({ open, onClose }: { open: boolean; onClose: () => vo
             </form>
           ) : null}
         </div>
-        <div className="drawer-foot">
+        <div className="drawer-foot retail-order-summary">
           <div>
             <span>Subtotal</span>
-            <strong style={{ display: "block" }}>{formatPrice(subtotal)}</strong>
+            <strong className="drawer-subtotal">{formatPrice(subtotal)}</strong>
+            {items.length ? (
+              <small className="retail-delivery-summary">
+                {isSignedIn && fulfillmentMethod === "customer-rider"
+                  ? "Rider pickup · Pay at pickup"
+                  : "Delivery fee confirmed separately for Lagos delivery."}
+              </small>
+            ) : null}
             {message ? <small className="drawer-message" role="status" aria-live="polite">{message}</small> : null}
           </div>
           <div className="drawer-actions">

@@ -41,7 +41,7 @@ export function ProductRail({
     <section className={`section product-rail-section product-rail-${variant}`} id={sectionId}>
       <div className="section-head">
         <div>
-          <span className="eyebrow reveal">{eyebrow}</span>
+          {eyebrow ? <span className="eyebrow reveal">{eyebrow}</span> : null}
           <h2 className="reveal">{title}</h2>
           {description ? <p className="product-rail-description reveal">{description}</p> : null}
         </div>
@@ -56,7 +56,7 @@ export function ProductRail({
         autoScroll ? (
           <ProductCarousel
             itemCount={products.length}
-            intervalMs={variant === "sale" ? 4700 : 3600}
+            autoplay={variant !== "sale"}
             label={carouselLabel || `${eyebrow.toLowerCase()} products`}
           >
             {cards}

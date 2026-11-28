@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   images: {
+    // The local sample catalog can load its photos directly during UI preview.
+    unoptimized: process.env.NODE_ENV === "development" && process.env.ENABLE_SAMPLE_CATALOG === "true",
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
       { protocol: "https", hostname: "images.unsplash.com" },

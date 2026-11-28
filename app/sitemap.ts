@@ -6,7 +6,7 @@ import { getProductsResult } from "@/lib/server/products";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const catalog = await getProductsResult({ includeSamples: false });
-  const products = catalog.ok ? catalog.value : [];
+  const products = catalog.ok ? catalog.value.filter((product) => !product.isProjectDemo) : [];
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [

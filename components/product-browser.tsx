@@ -1,11 +1,10 @@
 "use client";
 
-import { ArrowUpRight, ChevronLeft, ChevronRight, Heart, Pause, Play, Plus, Search, SlidersHorizontal, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, Search, SlidersHorizontal, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
-import { useCart } from "@/components/cart-provider";
+import { createProductCardModel, ProductCard } from "@/components/product-card";
 import { useOverlayDialog } from "@/components/use-overlay-dialog";
 import {
   defaultCatalogTaxonomy,
@@ -18,7 +17,7 @@ import {
   matchesProductFacets,
   normalizeTaxonomyValue
 } from "@/lib/product-taxonomy";
-import { formatPrice, getCompareAtPrice, getCurrentPrice, getDiscountPercent } from "@/lib/pricing";
+import { getCurrentPrice, getDiscountPercent } from "@/lib/pricing";
 import type { Product, ProductSize } from "@/lib/types";
 
 type SortKey = "popular" | "newest" | "rating" | "price-low" | "price-high" | "name";
@@ -84,7 +83,6 @@ export function ProductBrowser({
   compact?: boolean;
   emptyMessage?: string;
 }) {
-  const router = useRouter();
   const railRef = useRef<HTMLDivElement | null>(null);
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [carouselIndex, setCarouselIndex] = useState(0);
@@ -129,7 +127,6 @@ export function ProductBrowser({
   const [stockFilter, setStockFilter] = useState<StockFilter>(initialStockFilter);
   const [priceFilter, setPriceFilter] = useState<PriceFilter>(initialPriceFilter);
   const [sizeFilter, setSizeFilter] = useState<SizeFilter>(initialSizeFilter);
-  const { addItem, isWishlisted, toggleWishlist } = useCart();
 
   useEffect(() => {
     if (!fullCatalog) return;
@@ -197,7 +194,7 @@ export function ProductBrowser({
         taxonomySearch.includes(normalizedSearch);
       const matchesStock =
         stockFilter === "all" ||
-        (stockFilter === "in-stock" && product.stock > 0) ||
+        (stockFilter === "in-stock" && product.stock > 0 && !product.isProjectDemo) ||
         (stockFilter === "featured" && product.featured) ||
         (stockFilter === "new" && product.badges?.includes("new")) ||
         (stockFilter === "best-seller" && product.badges?.includes("best-seller")) ||
@@ -325,115 +322,13 @@ export function ProductBrowser({
     });
   }
 
-  function productBadges(product: Product) {
-    const badges = [
-      product.stock > 0 && product.stock <= 3 ? { label: `Only ${product.stock} left`, tone: "stock" } : null,
-      product.stock === 0 ? { label: "Sold out", tone: "sold" } : null,
-      product.featured ? { label: "Featured", tone: "featured" } : null,
-      product.badges?.includes("best-seller") ? { label: "Best seller", tone: "best-seller" } : null,
-      product.badges?.includes("new") ? { label: "New", tone: "new" } : null
-    ].filter((badge): badge is { label: string; tone: string } => Boolean(badge));
-    return badges;
-  }
-
   function renderProductCard(product: Product, index: number) {
-    const currentPrice = getCurrentPrice(product);
-    const compareAt = getCompareAtPrice(product);
-    const discount = getDiscountPercent(product);
-    const badges = productBadges(product);
-    const imageBadges = badges.filter((badge) => badge.tone === "stock" || badge.tone === "sold");
-    const merchandisingBadges = badges.filter((badge) => badge.tone !== "stock" && badge.tone !== "sold");
-    const hasReviews = (product.reviewCount || 0) > 0;
-
     return (
-      <article className="product-card reveal" key={product.id}>
-        <Link className="product-link" href={`/products/${product.id}`}>
-          <div className="product-image">
-            {discount > 0 || imageBadges.length ? (
-              <span className="product-label-rail" aria-label="Product highlights">
-                {discount > 0 ? <span className="product-discount-ribbon">{discount}% Off</span> : null}
-                {imageBadges.length ? (
-                  <span className="product-badge-stack">
-                    {imageBadges.map((badge) => (
-                      <span className={`product-badge product-badge-${badge.tone}`} key={badge.label}>
-                        {badge.label}
-                      </span>
-                    ))}
-                  </span>
-                ) : null}
-              </span>
-            ) : null}
-            <Image
-              className="product-primary-image"
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              priority={fullCatalog && index === 0}
-              sizes={fullCatalog ? "(max-width: 760px) 50vw, (max-width: 1020px) 33vw, (max-width: 1240px) 25vw, 18vw" : "(max-width: 760px) 64vw, (max-width: 1020px) 25vw, (max-width: 1240px) 20vw, 17vw"}
-            />
-            <span className="product-view-link">View details <ArrowUpRight size={15} /></span>
-          </div>
-        </Link>
-        <button
-          className={`product-fav ${isWishlisted(product.id) ? "active" : ""}`}
-          type="button"
-          onClick={() => toggleWishlist(product)}
-          aria-label={`${isWishlisted(product.id) ? "Remove" : "Favorite"} ${product.name}`}
-        >
-          <Heart size={16} fill={isWishlisted(product.id) ? "currentColor" : "none"} />
-        </button>
-        <div className="product-content">
-          <div className="product-meta">
-            <span>{productFacetSummary(product)}</span>
-            <span className="product-stock-status">
-              <span className={product.stock > 0 ? "stock-dot" : "stock-dot stock-dot-out"} />
-              {product.stock > 0 ? `${product.stock} in stock` : "Unavailable"}
-            </span>
-          </div>
-          <div className={`product-card-rating ${hasReviews ? "" : "product-card-rating-empty"}`}>
-            <Star size={14} fill="currentColor" />
-            {hasReviews ? (
-              <>
-                <span>{product.ratingAverage ? product.ratingAverage.toFixed(1) : "0.0"}</span>
-                <small>({product.reviewCount || 0})</small>
-              </>
-            ) : (
-              <span>No reviews yet</span>
-            )}
-          </div>
-          <Link className="product-copy-link" href={`/products/${product.id}`}>
-            <h3 className="product-title">{product.name}</h3>
-          </Link>
-          {merchandisingBadges.length ? (
-            <div className="product-merchandising-tags" aria-label="Product labels">
-              {merchandisingBadges.map((badge) => (
-                <span className={`product-badge product-badge-${badge.tone}`} key={badge.label}>{badge.label}</span>
-              ))}
-            </div>
-          ) : null}
-          <div className="price-row">
-            <span className="price-block">
-              {compareAt ? <small>{formatPrice(compareAt)}</small> : null}
-              <span className="price">{formatPrice(currentPrice)}</span>
-            </span>
-            <button
-              className="add-to-cart-btn"
-              type="button"
-              onClick={() => {
-                if (product.sizes?.length) {
-                  router.push(`/products/${product.id}`);
-                  return;
-                }
-                addItem(product);
-              }}
-              aria-label={product.sizes?.length ? `Choose a size for ${product.name}` : `Add ${product.name} to cart`}
-            >
-              <Plus size={18} />
-              <span>{product.sizes?.length ? "Select size" : "Add to bag"}</span>
-            </button>
-          </div>
-        </div>
-      </article>
+      <ProductCard
+        key={product.id}
+        product={createProductCardModel(product, { priority: fullCatalog && index === 0 })}
+        sizes={fullCatalog ? "(max-width: 760px) 48vw, (max-width: 1020px) 31vw, 23vw" : undefined}
+      />
     );
   }
 
@@ -444,11 +339,11 @@ export function ProductBrowser({
     >
       <div className="section-head">
         <div>
-          <span className="eyebrow reveal">{eyebrow}</span>
+          {eyebrow ? <span className="eyebrow reveal">{eyebrow}</span> : null}
           <h2 className="reveal">{title}</h2>
           {fullCatalog ? (
             <p className="catalog-count reveal" role="status" aria-live="polite" aria-atomic="true">
-              Showing {visibleProducts.length} of {products.length} product{products.length === 1 ? "" : "s"}
+              {visibleProducts.length} {visibleProducts.length === 1 ? "product" : "products"}
             </p>
           ) : null}
         </div>
@@ -507,7 +402,7 @@ export function ProductBrowser({
             </div>
             {fullCatalog ? (
               <button
-                aria-controls="catalog-filter-dialog"
+                aria-controls={filtersOpen ? "catalog-filter-dialog" : undefined}
                 aria-expanded={filtersOpen}
                 aria-haspopup="dialog"
                 className="catalog-filter-trigger"
@@ -558,7 +453,7 @@ export function ProductBrowser({
                 {(["S", "M", "L", "XL", "XXL"] as ProductSize[]).map((size) => <option value={size} key={size}>{size}</option>)}
               </select>
             </label>
-            <label className="catalog-select">
+            {!fullCatalog ? <label className="catalog-select">
               Department
               <select value={departmentFilter} onChange={(event) => {
                 setDepartmentFilter(event.target.value);
@@ -567,13 +462,13 @@ export function ProductBrowser({
               }}>
                 {availableDepartments.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}
               </select>
-            </label>
-            <label className="catalog-select">
+            </label> : null}
+            {!fullCatalog ? <label className="catalog-select">
               Audience
               <select value={audienceFilter} onChange={(event) => setAudienceFilter(event.target.value)}>
                 {availableAudiences.map((item) => <option value={item.value} key={item.value}>{item.label}</option>)}
               </select>
-            </label>
+            </label> : null}
             <label className="catalog-select catalog-subcategory-select">
               Product type
               <select value={subcategoryFilter} onChange={(event) => setSubcategoryFilter(event.target.value)}>

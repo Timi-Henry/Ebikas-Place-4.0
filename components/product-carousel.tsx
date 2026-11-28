@@ -7,11 +7,13 @@ export function ProductCarousel({
   children,
   itemCount,
   label = "featured products",
+  autoplay = true,
   intervalMs = 3600
 }: {
   children: ReactNode;
   itemCount: number;
   label?: string;
+  autoplay?: boolean;
   intervalMs?: number;
 }) {
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -56,6 +58,7 @@ export function ProductCarousel({
   }, [itemCount]);
 
   useEffect(() => {
+    if (!autoplay) return;
     const carousel = railRef.current;
     if (!carousel) return;
 
@@ -83,10 +86,10 @@ export function ProductCarousel({
       document.removeEventListener("visibilitychange", syncEligibility);
       desktopQuery.removeEventListener("change", syncEligibility);
     };
-  }, []);
+  }, [autoplay]);
 
   useEffect(() => {
-    if (!canCarousel || carouselPaused || !autoplayEligible) return;
+    if (!autoplay || !canCarousel || carouselPaused || !autoplayEligible) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const interval = window.setInterval(() => {
@@ -94,7 +97,7 @@ export function ProductCarousel({
     }, intervalMs);
 
     return () => window.clearInterval(interval);
-  }, [autoplayEligible, canCarousel, carouselPaused, intervalMs, maxCarouselIndex]);
+  }, [autoplay, autoplayEligible, canCarousel, carouselPaused, intervalMs, maxCarouselIndex]);
 
   function moveCarousel(direction: -1 | 1) {
     setCarouselIndex((current) => {
@@ -149,7 +152,7 @@ export function ProductCarousel({
       >
         <ChevronRight size={22} />
       </button>
-      {canCarousel ? (
+      {canCarousel && autoplay ? (
         <div className="carousel-automation-controls">
           <button
             aria-pressed={carouselManuallyPaused}

@@ -92,6 +92,7 @@ export type CheckoutLine = {
 };
 
 export type CheckoutProduct = {
+  isProjectDemo?: boolean;
   id: string;
   name: string;
   imageUrl: string;
@@ -315,6 +316,11 @@ export function createCheckout(store: CheckoutStore, clock: () => Date = () => n
           const product = productById.get(line.productId);
           if (!product) {
             issues.push(checkoutIssue(line.productId, "PRODUCT_NOT_FOUND", "A product in your cart is no longer available."));
+            continue;
+          }
+
+          if (product.isProjectDemo) {
+            issues.push(checkoutIssue(line.productId, "PRODUCT_UNAVAILABLE", `${product.name} is a demo product and cannot be ordered.`));
             continue;
           }
 

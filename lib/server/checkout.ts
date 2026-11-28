@@ -34,6 +34,7 @@ type CheckoutProductDocument = {
   salePrice?: number;
   sizes?: ProductSize[];
   stock: number;
+  isProjectDemo?: boolean;
 };
 
 type AddressDocument = Omit<SavedAddress, "id" | "createdAt" | "updatedAt"> & {
@@ -88,7 +89,8 @@ class MongoCheckoutTransaction implements CheckoutTransaction {
       imageUrl: document.imageUrl,
       price: getCurrentPrice(document),
       sizes: document.sizes || [],
-      stock: document.stock
+      stock: document.stock,
+      isProjectDemo: document.isProjectDemo
     }));
   }
 
@@ -102,7 +104,7 @@ class MongoCheckoutTransaction implements CheckoutTransaction {
 
   async reserveStock(productId: string, quantity: number) {
     const result = await this.db.collection<CheckoutProductDocument>("products").updateOne(
-      { _id: new ObjectId(productId), stock: { $gte: quantity } },
+      { _id: new ObjectId(productId), stock: { $gte: quantity }, isProjectDemo: { $ne: true } },
       { $inc: { stock: -quantity } },
       { session: this.session }
     );

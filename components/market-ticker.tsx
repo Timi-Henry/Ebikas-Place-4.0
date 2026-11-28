@@ -1,21 +1,10 @@
-import { BadgeCheck, PackageCheck, ShieldCheck, Sparkles } from "lucide-react";
-
-const highlights = [
-  { icon: Sparkles, label: "New arrivals now available" },
-  { icon: ShieldCheck, label: "Secure shopping with your account" },
-  { icon: BadgeCheck, label: "Save products for later" },
-  { icon: PackageCheck, label: "Track orders from your account" }
-];
+import { Truck } from "lucide-react";
 
 export function MarketTicker() {
   return (
-    <section className="market-ticker" aria-label="Store highlights" tabIndex={0}>
+    <section className="market-ticker" aria-label="Delivery information">
       <div className="market-ticker-track">
-        {[...highlights, ...highlights].map((item, index) => (
-          <span aria-hidden={index >= highlights.length ? "true" : undefined} key={`${item.label}-${index}`}>
-            <item.icon size={14} /> {item.label}
-          </span>
-        ))}
+        <span><Truck size={14} aria-hidden="true" /> Lagos delivery · Rider pickup available</span>
       </div>
     </section>
   );

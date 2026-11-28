@@ -6,6 +6,7 @@ import { ThemeScript } from "@/components/theme-script";
 import { getSiteUrl } from "@/lib/server/env";
 import "./globals.css";
 import "./storefront.css";
+import "./retail.css";
 
 const siteUrl = getSiteUrl();
 

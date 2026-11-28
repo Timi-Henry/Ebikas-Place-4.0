@@ -222,6 +222,31 @@ describe("Checkout.place", () => {
     expect(store.orderCount).toBe(0);
   });
 
+  it("rejects a mixed cart containing a demo product without changing stock", async () => {
+    const store = new MemoryCheckoutStore([
+      product(),
+      product({ id: SECOND_PRODUCT_ID, isProjectDemo: true, sizes: [] })
+    ]);
+    const checkout = createCheckout(store);
+
+    await expect(
+      checkout.place({
+        userId: "user-1",
+        idempotencyKey: "checkout-demo-0001",
+        payload: payload([
+          { productId: PRODUCT_ID, quantity: 1, selectedSize: "M" },
+          { productId: SECOND_PRODUCT_ID, quantity: 1 }
+        ])
+      })
+    ).rejects.toMatchObject({
+      code: "CART_REJECTED",
+      issues: [{ productId: SECOND_PRODUCT_ID, code: "PRODUCT_UNAVAILABLE" }]
+    });
+    expect(store.getStock(PRODUCT_ID)).toBe(5);
+    expect(store.getStock(SECOND_PRODUCT_ID)).toBe(5);
+    expect(store.orderCount).toBe(0);
+  });
+
   it("replays the same idempotent request without reserving stock twice", async () => {
     const store = new MemoryCheckoutStore([product()]);
     const checkout = createCheckout(store);

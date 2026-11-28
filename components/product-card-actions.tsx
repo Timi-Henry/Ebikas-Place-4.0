@@ -1,11 +1,11 @@
 "use client";
 
-import { Heart, PackageX, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Heart, Plus } from "lucide-react";
+import Link from "next/link";
 import { useCart } from "@/components/cart-provider";
 import type { Product, ProductSize } from "@/lib/types";
 
-export type ProductCardActionProduct = Pick<Product, "id" | "name" | "imageUrl" | "price" | "stock"> & {
+export type ProductCardActionProduct = Pick<Product, "id" | "name" | "imageUrl" | "price" | "stock" | "isProjectDemo"> & {
   salePrice?: number;
   sizes?: ProductSize[];
 };
@@ -21,20 +21,10 @@ function toCartProduct(product: ProductCardActionProduct): Product {
 }
 
 export function ProductCardActions({ product }: { product: ProductCardActionProduct }) {
-  const router = useRouter();
   const { addItem, isWishlisted, toggleWishlist } = useCart();
   const wishlisted = isWishlisted(product.id);
   const needsSize = Boolean(product.sizes?.length);
-  const soldOut = product.stock <= 0;
-
-  function openProductOrAddToCart() {
-    if (soldOut) return;
-    if (needsSize) {
-      router.push(`/products/${product.id}`);
-      return;
-    }
-    addItem(toCartProduct(product));
-  }
+  const canPurchase = product.stock > 0 && !product.isProjectDemo;
 
   return (
     <>
@@ -46,16 +36,22 @@ export function ProductCardActions({ product }: { product: ProductCardActionProd
       >
         <Heart size={16} fill={wishlisted ? "currentColor" : "none"} />
       </button>
-      <button
-        className="add-to-cart-btn"
-        disabled={soldOut}
-        type="button"
-        onClick={openProductOrAddToCart}
-        aria-label={soldOut ? `${product.name} is sold out` : needsSize ? `Choose a size for ${product.name}` : `Add ${product.name} to cart`}
-      >
-        {soldOut ? <PackageX size={18} /> : <Plus size={18} />}
-        <span>{soldOut ? "Sold out" : needsSize ? "Select size" : "Add to bag"}</span>
-      </button>
+      {canPurchase ? (
+        needsSize ? (
+          <Link className="retail-card-action" href={`/products/${product.id}#purchase`} aria-label={`Choose a size for ${product.name}`}>
+            Choose size
+          </Link>
+        ) : (
+          <button
+            className="retail-card-action"
+            type="button"
+            onClick={() => addItem(toCartProduct(product))}
+            aria-label={`Add ${product.name} to cart`}
+          >
+            <Plus size={15} aria-hidden="true" /> Add to bag
+          </button>
+        )
+      ) : null}
     </>
   );
 }

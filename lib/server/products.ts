@@ -70,6 +70,7 @@ function toProduct(doc: ProductDocument): Product {
     imagePublicIds: doc.imagePublicIds,
     sizes: doc.sizes || [],
     stock: doc.stock,
+    ...(doc.isProjectDemo === true ? { isProjectDemo: true } : {}),
     featured: doc.featured,
     badges: doc.badges || [],
     ratingAverage,

@@ -73,6 +73,7 @@ export type Product = {
   imagePublicIds?: string[];
   sizes?: ProductSize[];
   stock: number;
+  isProjectDemo?: boolean;
   featured: boolean;
   badges?: ProductBadge[];
   ratingAverage?: number;

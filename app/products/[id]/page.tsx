@@ -25,9 +25,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const product = catalog.ok ? catalog.value : null;
 
   return {
-    title: product ? `${product.name} | Ebikas Place` : "Product | Ebikas Place",
+    title: product?.name || "Product",
     description: product?.description || "Shop Ebikas Place products.",
-    ...(!catalog.ok ? { robots: { index: false, follow: true } } : {})
+    ...(!catalog.ok || product?.isProjectDemo ? { robots: { index: false, follow: true } } : {})
   };
 }
 
@@ -99,7 +99,9 @@ export default async function ProductPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="shell storefront-shell" id="main-content" tabIndex={-1}>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd) }} />
+        {!product.isProjectDemo ? (
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(productJsonLd) }} />
+        ) : null}
         <div className="bg-aurora" aria-hidden="true">
           <span className="aurora aurora-1" />
           <span className="aurora aurora-2" />

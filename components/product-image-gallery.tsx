@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { Expand, X } from "lucide-react";
+import { ProductPhoto } from "@/components/product-photo";
 import { useMemo, useRef, useState } from "react";
 import type { Product } from "@/lib/types";
 
@@ -12,6 +12,7 @@ export function ProductImageGallery({ product }: { product: Product }) {
   }, [product.imageUrl, product.imageUrls]);
   const [selectedImage, setSelectedImage] = useState(images[0] || product.imageUrl);
   const zoomDialogRef = useRef<HTMLDialogElement>(null);
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
   const activeImage = images.includes(selectedImage) ? selectedImage : images[0] || product.imageUrl;
   const activeIndex = Math.max(0, images.indexOf(activeImage));
 
@@ -32,7 +33,7 @@ export function ProductImageGallery({ product }: { product: Product }) {
                 type="button"
                 onClick={() => setSelectedImage(imageUrl)}
               >
-                <Image src={imageUrl} alt="" width={76} height={88} />
+                <ProductPhoto src={imageUrl} alt="" width={76} height={88} />
               </button>
             ))}
           </div>
@@ -44,8 +45,24 @@ export function ProductImageGallery({ product }: { product: Product }) {
             type="button"
             aria-label={`Open a larger view of ${product.name}`}
             onClick={() => zoomDialogRef.current?.showModal()}
+            onTouchStart={(event) => {
+              const touch = event.touches[0];
+              swipeStart.current = event.touches.length === 1 && touch ? { x: touch.clientX, y: touch.clientY } : null;
+            }}
+            onTouchCancel={() => { swipeStart.current = null; }}
+            onTouchEnd={(event) => {
+              const start = swipeStart.current;
+              swipeStart.current = null;
+              const end = event.changedTouches[0];
+              if (!start || !end || images.length < 2) return;
+              const x = end.clientX - start.x;
+              const y = end.clientY - start.y;
+              if (Math.abs(x) < 45 || Math.abs(x) < 1.5 * Math.abs(y)) return;
+              const nextIndex = Math.max(0, Math.min(images.length - 1, activeIndex + (x < 0 ? 1 : -1)));
+              setSelectedImage(images[nextIndex]);
+            }}
           >
-            <Image
+            <ProductPhoto
               key={activeImage}
               src={activeImage}
               alt={product.name}
@@ -76,7 +93,7 @@ export function ProductImageGallery({ product }: { product: Product }) {
           <X size={20} />
         </button>
         <div className="product-image-dialog-stage">
-          <Image src={activeImage} alt={product.name} fill sizes="92vw" />
+          <ProductPhoto src={activeImage} alt={product.name} fill sizes="92vw" />
         </div>
       </dialog>
     </div>
