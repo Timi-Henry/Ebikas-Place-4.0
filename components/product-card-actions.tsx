@@ -1,7 +1,6 @@
 "use client";
 
-import { Heart, Plus } from "lucide-react";
-import Link from "next/link";
+import { Heart } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
 import type { Product, ProductSize } from "@/lib/types";
 
@@ -21,10 +20,8 @@ function toCartProduct(product: ProductCardActionProduct): Product {
 }
 
 export function ProductCardActions({ product }: { product: ProductCardActionProduct }) {
-  const { addItem, isWishlisted, toggleWishlist } = useCart();
+  const { isWishlisted, toggleWishlist } = useCart();
   const wishlisted = isWishlisted(product.id);
-  const needsSize = Boolean(product.sizes?.length);
-  const canPurchase = product.stock > 0 && !product.isProjectDemo;
 
   return (
     <>
@@ -36,22 +33,6 @@ export function ProductCardActions({ product }: { product: ProductCardActionProd
       >
         <Heart size={16} fill={wishlisted ? "currentColor" : "none"} />
       </button>
-      {canPurchase ? (
-        needsSize ? (
-          <Link className="retail-card-action" href={`/products/${product.id}#purchase`} aria-label={`Buy now: ${product.name}`}>
-            Buy now
-          </Link>
-        ) : (
-          <button
-            className="retail-card-action"
-            type="button"
-            onClick={() => addItem(toCartProduct(product))}
-            aria-label={`Add ${product.name} to cart`}
-          >
-            <Plus size={15} aria-hidden="true" /> Add to bag
-          </button>
-        )
-      ) : null}
     </>
   );
 }
