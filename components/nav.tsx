@@ -39,7 +39,7 @@ function AccountUserButton() {
   return <UserButton />;
 }
 
-export function Nav() {
+export function Nav({ homepage = false }: { homepage?: boolean }) {
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
@@ -103,7 +103,7 @@ export function Nav() {
       <header className={"site-header " + (scrolled ? "site-header-scrolled" : "")}>
         <div className="commerce-top-strip">
           <div className="top-strip-inner">
-            <span className="top-strip-promise"><Truck size={14} /> Delivery within Lagos State</span>
+            <span className="top-strip-promise"><Truck size={14} /> {homepage ? "Lagos delivery  ·  Rider pickup available" : "Delivery within Lagos State"}</span>
             <div className="top-strip-links">
               <a href={businessInfo.phoneHref}><Phone size={14} /> {businessInfo.phone}</a>
               <button type="button" onClick={() => setOrdersOpen(true)}><PackageCheck size={14} /> Track an order</button>
@@ -122,6 +122,14 @@ export function Nav() {
               </span>
             </Link>
 
+            {homepage && !mobileSearchOpen && (
+              <div className="ep-departments">
+                <Link href="/shop">Shop all</Link>
+                {primaryCategoryLinks.map(link => <Link key={link.value} href={link.href}>{link.label}</Link>)}
+                <Link href="/shop?filter=discounted">Sale</Link>
+                {isAdmin && <Link href="/admin">Admin</Link>}
+              </div>
+            )}
             <form
               className={"market-search " + (mobileSearchOpen ? "market-search-mobile-open" : "")}
               role="search"
