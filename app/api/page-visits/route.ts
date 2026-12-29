@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
       expectedOrigin: getSiteUrl(),
       allowedOrigins: process.env.NODE_ENV === "production"
         ? []
-        : ["http://127.0.0.1:3000", "http://localhost:3000"]
+        : ["127.0.0.1", "localhost"].map(host => `http://${host}:${request.nextUrl.port || "80"}`)
     });
     const count = await incrementHomepageVisitCount();
     const response = NextResponse.json(

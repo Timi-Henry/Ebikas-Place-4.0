@@ -32,17 +32,28 @@
 .ep-home .nav-search-active .market-search { display:flex; flex:1; max-width:800px }
 .ep-home .market-search-mobile-open .mobile-search-close { display:grid; place-items:center }
 .ep-home #home { margin:0; padding:0; line-height:1 }
-.ep-campaign, .ep-poster { display:block; position:relative; overflow:hidden; background:#ff640a; color:#101010; text-decoration:none }
-.ep-poster { aspect-ratio:1143/608 }
-/* Frame the approved campaign artwork, excluding the mockup's surrounding UI. */
-.ep-poster img { position:absolute; max-width:none; width:134.383%; height:auto; top:-11.514%; left:-.0875% }
-.ep-mobile-title { display:none }
+.ep-home .nav-theme-action::after { content:none }
+.ep-home .nav-inner .nav-action, .ep-home .nav-inner .nav-action-icon { align-content:center; justify-items:center; margin:0 }
+.ep-home .nav-inner,.ep-home .top-strip-inner,.ep-block { max-width:1440px }
+.ep-campaign {
+  position:relative; display:grid; align-items:center; overflow:hidden; isolation:isolate;
+  height:min(34vw,55svh,520px); min-height:240px; background:#ff6000; color:#0b0b0b; text-decoration:none;
+}
+.ep-campaign img { object-fit:contain; object-position:70% center; z-index:-1; mask-image:linear-gradient(90deg,transparent 0%,black 24%,black 89%,transparent 100%) }
+.ep-message { width:min(92%,1440px); margin:auto; display:grid; justify-items:start; gap:clamp(14px,2vw,28px) }
+.ep-message em {
+  font:400 clamp(72px,min(11vw,18svh),174px)/.93 Impact,"Arial Black",sans-serif;
+  text-transform:uppercase; letter-spacing:.005em; transform:skew(-6deg) scaleX(.94); transform-origin:left;
+}
+.ep-message span { display:inline-flex; gap:7px; align-items:center; background:#101010; color:white; border-radius:40px; padding:13px 24px; font:700 17px/1 Arial,sans-serif; letter-spacing:0 }
+.ep-campaign:hover .ep-message span { background:white; color:black }
+.ep-home .ep-strip { padding-inline:max(4%, (100% - 1440px)/2) }
 .ep-strip { display:flex; justify-content:space-between; gap:30px; overflow:auto; white-space:nowrap; padding:18px 4%; border-bottom:1px solid var(--line); scrollbar-width:none }
-.ep-block { display:block; width:92%; margin:clamp(32px,4vw,72px) auto }
+.ep-block { display:block; width:92%; margin:clamp(30px,3vw,48px) auto; scroll-margin-top:118px }
 .ep-home #featured { margin-top:30px }
 .ep-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px }
 .ep-heading a { flex-shrink:0 }
-.ep-block h2 { margin:0; color:inherit; font:bold clamp(23px,2.7vw,48px)/1.1 Arial,sans-serif; letter-spacing:-.045em; overflow-wrap:anywhere }
+.ep-block h2 { margin:0; color:inherit; font:bold clamp(22px,2.35vw,36px)/1.1 Arial,sans-serif; letter-spacing:-.045em; overflow-wrap:anywhere }
 .ep-products,.ep-categories { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1.4vw }
 .ep-categories { grid-template-columns:repeat(6,minmax(0,1fr)) }
 .ep-categories a { display:block }
@@ -57,8 +68,17 @@
 .ep-home .ep-products :is(.retail-card-photo,.retail-card-content,.retail-card-link,.retail-card)::before,
 .ep-home .ep-products :is(.retail-card-photo,.retail-card-content,.retail-card)::after,
 .ep-home .retail-card-detail { display:none }
-.ep-home .ep-products .product-title { font: 14px/1.35 Arial,sans-serif; color:var(--ink); margin:0; letter-spacing:normal }
-.ep-home .ep-products .retail-card-prices * { color:var(--ink); font-size:14px }
+.ep-home .ep-products .product-title { font: 16px/1.3 Arial,sans-serif; color:var(--ink); margin:0; letter-spacing:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; height:2.6em; overflow:hidden; white-space:normal }
+.ep-home .ep-products .retail-card-prices { display:flex; flex-wrap:wrap; align-items:baseline; gap:7px; margin:0 }
+.ep-home .ep-products .retail-card-prices strong { color:var(--ink); font:bold 18px/1.35 Arial,sans-serif }
+.ep-home .ep-products .retail-card-prices del { color:var(--ink); opacity:.74; font-size:14px }
+.ep-home .ep-categories img { transform:scale(2.03) }
+.ep-categories a:nth-child(-n+3) img { transform-origin:center top }
+.ep-categories a:nth-child(n+4) img { transform-origin:center bottom }
+.ep-categories a:nth-child(3n+1) img { transform-origin:left top }
+.ep-categories a:nth-child(3n) img { transform-origin:right top }
+.ep-categories a:nth-child(4) img { transform-origin:left bottom }
+.ep-categories a:nth-child(6) img { transform-origin:right bottom }
 .ep-home .ep-products .product-fav { z-index:4; background:white; color:#111; border-radius:50% }
 .ep-home .ep-products .product-fav.active { color:#b41c16 }
 .ep-story { display:grid; grid-template-columns:1fr 1fr; align-items:center; background:#101010; color:white; text-decoration:none }
@@ -88,22 +108,73 @@
 @media(max-width:680px) {
   .ep-home .nav-inner { height:62px; gap:0; padding-left:38px }
   .ep-home .top-strip-inner { justify-content:center; height:28px }
-  .ep-home .top-strip-links,.ep-home .nav-actions :is(.wishlist-nav-action,.nav-theme-action) { display:none }
+  .ep-home .top-strip-links,.ep-home .nav-actions .wishlist-nav-action { display:none }
   .ep-home .nav-actions .nav-action { width:32px }
   .ep-home .nav-inner .brand { display:flex; gap:6px }
   .ep-home .nav-inner .brand-mark { width:28px; height:28px }
   .ep-home .nav-inner .brand-copy { display:block }
   .ep-home .brand-copy :is(strong,b) { font-size:clamp(15px,5vw,22px) }
-  .ep-poster { aspect-ratio:750/607 }
-  .ep-poster img { width:216%; left:-60%; top:-12.2% }
+  .ep-campaign { min-height:0; height:min(56vw,310px) }
+  .ep-campaign img { object-fit:cover; object-position:78% center; mask-image:none }
+  .ep-message { gap:14px }
+  .ep-message em { font-size:12vw; transform:skew(-5deg) scaleX(.9) }
+  .ep-message span { padding:10px 12px; gap:2px; font-size:12px }
+  .ep-message svg { width:14px; height:14px }
   .ep-home .nav-inner .brand .brand-mark { min-width:28px; flex:0 0 28px }
   .ep-home .nav-inner .brand .brand-mark img { object-fit:contain }
-  .ep-mobile-title { display:flex; align-items:center; justify-content:space-between; padding:14px 4%; font:bold 14px Arial,sans-serif; letter-spacing:normal }
-  .ep-mobile-title em { font:italic 1000 8vw/1 Arial,sans-serif; text-transform:uppercase; letter-spacing:-.06em }
-  .ep-strip { gap:22px; padding-block:14px }
+  .ep-home .ep-products .product-title { font-size:14px }
+  .ep-home .ep-products .retail-card-prices strong { font-size:16px }
+  .ep-strip { gap:12px 22px; padding-block:14px; flex-wrap:wrap; justify-content:center; white-space:normal }
+  .ep-strip a { overflow-wrap:anywhere }
   .ep-heading a,.ep-strip a,.ep-categories a { font-size:13px }
   .ep-products { grid-auto-columns:48.5%; gap:3% }
   .ep-categories { grid-template-columns:repeat(3,1fr); gap:18px 10px }
   .ep-story { grid-template-columns:1fr }
   .ep-local { font-size:14px }
+}
+.ep-home .site-footer { padding:32px max(4%, (100% - 1440px)/2) 18px }
+.ep-home .site-footer-grid, .ep-home .site-footer-bottom { padding:0; margin:0 auto; width:100%; max-width:none; gap:24px; align-items:start }
+.ep-home .site-footer-grid :is(nav,.footer-brand,.footer-location) { gap:10px; padding:0; align-content:start }
+.ep-home .site-footer-grid :is(a:not(.brand),p), .ep-home .site-footer-bottom span { font:14px/1.45 Arial,sans-serif; margin:0 }
+.ep-home .site-footer-bottom { padding-top:16px; margin-top:24px }
+.ep-home .ep-local .glass-card-large { display:flex; min-height:0; gap:0; background:transparent; border:0; box-shadow:none }
+.ep-home .ep-local .glass-card-large::before,.ep-home .ep-local .glass-card-large::after { content:none }
+.ep-home .ep-local .glass-card-large .btn-primary { margin:0 }
+.ep-home .ep-products .retail-card-photo { background:#f6f6f6 }
+.ep-home .ep-products .retail-card-photo img { object-fit:contain }
+.ep-home .ep-products .retail-card .product-fav { width:36px; height:36px; min-width:36px; min-height:36px; top:9px; right:9px }
+.ep-home .ep-local .home-visit-counter { min-height:0; padding:10px 18px; border:1px solid var(--line); border-radius:12px; gap:4px }
+.ep-home .ep-local .home-visit-total { font:bold 24px/1 Arial,sans-serif; color:var(--ink) }
+.ep-home .ep-local .home-visit-label { font:600 12px/1.3 Arial,sans-serif; color:var(--ink); text-transform:none; letter-spacing:0 }
+.ep-home #sale .ep-products { display:block; overflow:visible; padding:0 }
+.ep-home .product-carousel { padding:0; margin:0; position:relative; display:block }
+.ep-home .featured-viewport { overflow:hidden; padding:0; margin:0 }
+.ep-home .featured-track { display:flex; gap:16px; padding:0; margin:0; transition:transform .45s ease }
+.ep-home .featured-track .product-card { flex:0 0 calc((100% - 64px)/5); min-width:0 }
+.ep-home .carousel-arrow { display:grid; place-items:center; position:absolute; top:40%; background:var(--paper); color:var(--ink); border:1px solid var(--line); z-index:5; width:38px; height:38px; border-radius:50% }
+.ep-home .carousel-arrow:disabled { display:none }
+.ep-home .carousel-arrow-left { left:-12px }
+.ep-home .carousel-arrow-right { right:-12px }
+.ep-home .carousel-automation-controls { display:flex; justify-content:center; margin-top:8px }
+.ep-home .carousel-automation-controls button { color:var(--ink); font-size:13px; display:flex; align-items:center; gap:6px; background:none; border:none }
+@media(max-width:1100px) {
+  .ep-home .featured-track .product-card { flex-basis:calc((100% - 32px)/3) }
+}
+@media(max-width:760px) {
+  .ep-home .featured-track .product-card { flex-basis:calc((100% - 16px)/2) }
+  .ep-home .featured-viewport { overflow-x:auto }
+  .ep-home .carousel-arrow,.ep-home .carousel-automation-controls { display:none }
+  .ep-home .ep-local { gap:18px; justify-content:space-between }
+  .ep-home .site-footer-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px 12px }
+  .ep-home .site-footer-grid nav { display:flex; flex-direction:column; gap:10px; align-items:start }
+  .ep-home .site-footer-grid nav a { min-height:0; padding:0 }
+  .ep-home .site-footer-bottom { gap:6px }
+  .ep-home .site-footer-grid :is(.footer-brand,.footer-location) { grid-column:1/-1 }
+}
+@media(max-width:370px) {
+  .ep-home .nav-inner .nav-actions { gap:0 }
+  .ep-home .nav-inner .brand-mark { display:none }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ep-home .featured-track { transition:none }
 }
