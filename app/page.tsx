@@ -1,65 +1,93 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CatalogUnavailableNotice } from "@/components/catalog-unavailable-notice";
 import { Footer } from "@/components/footer";
-import { MemberCta } from "@/components/member-cta";
+import { ProductPhoto } from "@/components/product-photo";
+import { ProductCardActions } from "@/components/product-card-actions";
 import { Nav } from "@/components/nav";
 import { PageVisitCounter } from "@/components/page-visit-counter";
 import { createProductCardModel, ProductCard } from "@/components/product-card";
 import { ProductCarousel } from "@/components/product-carousel";
 import { primaryCategoryLinks, businessInfo } from "@/lib/business-info";
-import { matchesProductFacets } from "@/lib/product-taxonomy";
-import { getCurrentPrice, getDiscountPercent } from "@/lib/pricing";
+import { homeCollections } from "@/lib/home-collections";
+import { formatPrice } from "@/lib/pricing";
 import { getProductsResult } from "@/lib/server/products";
 import { getHomepageDealLabel } from "@/lib/server/storefront-settings";
 import "./home.css";
 
 export const revalidate = 60;
 
-const links = [
-  ["All products", "/shop"],
-  ["New arrivals", "/shop?filter=new"],
-  ["Popular", "/shop?filter=best-seller"],
-  ["Under ₦20k", "/shop?price=under-20000"],
-];
+const shop = "/shop?department=fashion";
+const inStock = shop + "&filter=in-stock";
+const sale = shop + "&filter=discounted";
+const budget = inStock + "&price=under-20000";
 
-export default async function HomePage() {
+function Campaign({ hasShoes }: { hasShoes?: boolean }) {
+  return (
+    <h1 id="home">
+      <Link className="ep-campaign" href={hasShoes === false ? "#categories" : (hasShoes ? inStock : shop) + "&family=footwear"}>
+        <Image src="/campaign.png" fill priority sizes="100vw" alt="" />
+        <span className="ep-message">
+          <em>{hasShoes === false ? <>Style<br />Edit</> : <>Fresh<br />Kicks</>}</em>
+          <span>{hasShoes === false ? "Shop by category" : "Shop footwear"} <ArrowUpRight size={19} /></span>
+        </span>
+      </Link>
+    </h1>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <main className="ep-home" id="main-content" tabIndex={-1}>
+      <Nav homepage />
+      <Suspense fallback={<><Campaign /><div className="ep-block ep-loading" role="status">Loading products…</div></>}>
+        <Merchandise />
+      </Suspense>
+      <section className="ep-local ep-block" id="about">
+        <div><h2>Pickup in Akowonjo</h2><p>{businessInfo.pickupAddress}</p>
+          <p>Collect in person or send your rider. Delivery is within Lagos State only and billed separately.</p>
+        </div>
+        <a href={businessInfo.whatsappHref}>Chat on WhatsApp <ArrowUpRight size={16} /></a>
+      </section>
+      <Footer><PageVisitCounter /></Footer>
+    </main>
+  );
+}
+
+async function Merchandise() {
   const [catalog, homepageDealLabel] = await Promise.all([
     getProductsResult(),
     getHomepageDealLabel()
   ]);
-  const priority = (item: {stock: number; isProjectDemo?: boolean}) =>
-    item.stock <= 0 ? 2 : item.isProjectDemo ? 1 : 0;
-  const products = catalog.ok ? catalog.value
-    .filter(item => matchesProductFacets(item, { departmentId: "fashion" }))
-    .sort((a, b) => priority(a) - priority(b)) : [];
-  const featuredProducts = products.filter((product) => product.featured);
-  const taggedNew = products.filter((product) => product.badges?.includes("new"));
-  const taggedBest = products.filter((product) => product.badges?.includes("best-seller") || (product.reviewCount || 0) > 20);
-  const newArrivals = (taggedNew.length ? taggedNew : products).slice(0, 10);
-  const bestSellers = (taggedBest.length ? taggedBest : [...products].sort((a, b) => Number(b.featured) - Number(a.featured))).slice(0, 10);
-  const discountedProducts = products
-    .filter((product) => product.stock > 0 && getDiscountPercent(product) > 0)
-    .sort((a, b) => priority(a) - priority(b) || getDiscountPercent(b) - getDiscountPercent(a))
-    .slice(0, 10);
-  const spotlight = products.find((product) => getCurrentPrice(product) < 20000);
+  const { available, samples, deals, hasSale, hasNew, hasBudget, hasBudgetJewelry, hasShoes } =
+    homeCollections(catalog.ok ? catalog.value : []);
+  const single = available.length === 1 ? available[0] : null;
+  const model = single && createProductCardModel(single);
+  const links = [
+    ["All products", shop],
+    ...(available.length ? [["Available now", inStock]] : []),
+    ...(hasNew ? [["New in", shop + "&filter=new"]] : []),
+    ...(hasBudget ? [["Under ₦20k", budget]] : []),
+    ...(hasSale ? [[homepageDealLabel, sale]] : [])
+  ];
 
-  function collection(id: string, title: string, href: string, selection: typeof products) {
+  function collection(id: string, title: string, href: string, selection: typeof available) {
     if (!selection.length) return null;
-    const cards = selection.slice(0, id === "sale" ? 10 : 5).map(product => (
+    const cards = selection.map(product => (
       <ProductCard key={product.id} product={createProductCardModel(product)}
-        sizes="(max-width: 680px) 45vw, (max-width: 1100px) 30vw, (max-width: 1560px) 19vw, 284px" />
+        sizes="(max-width: 680px) 46vw, (max-width: 1100px) 32vw, 30vw" />
     ));
     return (
       <section id={id} className="ep-block">
         <div className="ep-heading">
           <h2>{title}</h2>
-          <Link href={href} aria-label={"View all: " + title}>View all <ArrowRight size={16} /></Link>
+          {href && <Link href={href} aria-label={"View all: " + title}>View all <ArrowRight size={16} /></Link>}
         </div>
-        <div className="ep-products">
-          {id === "sale" ? (
-            <ProductCarousel itemCount={cards.length} label="deals" intervalMs={5000}>{cards}</ProductCarousel>
+        <div className="ep-products" data-count={cards.length}>
+          {cards.length > 5 ? (
+            <ProductCarousel itemCount={cards.length} label="deals" intervalMs={6000}>{cards}</ProductCarousel>
           ) : cards}
         </div>
       </section>
@@ -67,25 +95,34 @@ export default async function HomePage() {
   }
 
   return (
-    <main className="ep-home" id="main-content" tabIndex={-1}>
-      <Nav homepage />
+    <>
+      <Campaign hasShoes={hasShoes} />
       {!catalog.ok && <CatalogUnavailableNotice framed />}
-      <h1 id="home">
-        <Link className="ep-campaign" href="/shop?family=footwear" aria-label="Fresh Kicks — shop footwear">
-          <Image src="/campaign.png" fill priority sizes="100vw" alt="" />
-          <span className="ep-message">
-            <em>Fresh<br />Kicks</em>
-            <span>Shop footwear <ArrowUpRight size={19} /></span>
-          </span>
-        </Link>
-      </h1>
-      <nav className="ep-strip" aria-label="Collections">
-        {[...links, [homepageDealLabel, "/shop?filter=discounted"]].map(([label, href]) => (
+      <nav className="ep-strip" id={available.length ? undefined : "featured"} aria-label="Collections">
+        {links.map(([label, href]) => (
           <Link href={href} key={href}>{label}<ArrowUpRight size={15} /></Link>
         ))}
       </nav>
-      {collection("featured", "Featured products", featuredProducts.length ? "/shop?filter=featured" : "/shop", featuredProducts.length ? featuredProducts : products)}
-      {collection("sale", homepageDealLabel, "/shop?filter=discounted", discountedProducts)}
+      {single && model ? (
+        <article className="ep-feature ep-block" id="featured">
+          <Link href={`/products/${single.id}`}>
+            <span className="ep-feature-image">
+              <ProductPhoto src={single.imageUrl} alt="" fill sizes="(max-width:680px) 38vw, 42vw" />
+            </span>
+            <div className="ep-details">
+              <small>Available now</small>
+              <h2>{single.name}</h2>
+              <div className="ep-price">
+                <strong>{formatPrice(model.currentPrice)}</strong>
+                {model.compareAt && <del>{formatPrice(model.compareAt)}</del>}
+              </div>
+              <span>{single.stock} in stock{single.sizes?.length ? " · Sizes " + single.sizes.join(", ") : ""}</span>
+              <b>View product <ArrowUpRight size={16} /></b>
+            </div>
+          </Link>
+          <ProductCardActions product={model.actionProduct} />
+        </article>
+      ) : collection("featured", "Available now", inStock, available)}
       <section id="categories" className="ep-block">
         <div className="ep-heading"><h2>Shop by category</h2><Link href="/shop">View all <ArrowRight size={16} /></Link></div>
         <div className="ep-categories">
@@ -100,20 +137,14 @@ export default async function HomePage() {
           })}
         </div>
       </section>
-      {collection("new-arrivals", "New arrivals", "/shop?filter=new", newArrivals)}
-      {spotlight && (
-        <Link href="/shop?price=under-20000" className="ep-story ep-block">
+      {hasBudgetJewelry && (
+        <Link href={budget} className="ep-story ep-block">
           <span><Image src="/gold-edit.png" alt="" fill sizes="(max-width:680px) 92vw, 720px" /></span>
           <div><small>The budget edit</small><h2>Under ₦20k</h2><b>Shop the edit <ArrowRight size={17} /></b></div>
         </Link>
       )}
-      {collection("best-sellers", "Customer favourites", "/shop?filter=best-seller", bestSellers)}
-      <section className="ep-local ep-block" id="about">
-        <div><h3>Find us in Akowonjo</h3><a href={businessInfo.whatsappHref}>Shop in store or send your rider for pickup.</a></div>
-        <MemberCta />
-        <PageVisitCounter />
-      </section>
-      <Footer />
-    </main>
+      {collection("sale", homepageDealLabel, sale, deals)}
+      {collection("preview", "Explore the collection", "", samples)}
+    </>
   );
 }

@@ -53,6 +53,7 @@ export function PageVisitCounter() {
     };
   }, []);
 
+  if (unavailable) return null;
   const formattedCount = count === null ? "—" : visitNumberFormatter.format(count);
 
   return (
@@ -60,7 +61,7 @@ export function PageVisitCounter() {
       <span className="home-visit-label">Total site visits</span>
       <strong className="home-visit-total" aria-live="polite">{formattedCount}</strong>
       <span className="sr-only">
-        {unavailable ? "Visit total temporarily unavailable" : count === null ? "Loading visit total" : "Recorded site visits"}
+        {count === null ? "Loading visit total" : "Recorded site visits"}
       </span>
     </section>
   );

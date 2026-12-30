@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BrandMark } from "@/components/brand-mark";
 import { businessInfo, footerCategoryLinks } from "@/lib/business-info";
 
-export function Footer() {
+export function Footer({ children }: { children?: React.ReactNode }) {
   return (
     <footer className="site-footer">
       <div className="footer-service-band">
@@ -71,6 +71,7 @@ export function Footer() {
       </div>
 
       <div className="site-footer-bottom">
+        {children}
         <span>© {new Date().getFullYear()} {businessInfo.name}. All rights reserved.</span>
         <span>Shop online or visit us in store.</span>
       </div>

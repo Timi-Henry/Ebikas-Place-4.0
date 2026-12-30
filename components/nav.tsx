@@ -126,7 +126,6 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
               <div className="ep-departments">
                 <Link href="/shop">Shop all</Link>
                 {primaryCategoryLinks.map(link => <Link key={link.value} href={link.href}>{link.label}</Link>)}
-                <Link href="/shop?filter=discounted">Sale</Link>
                 {isAdmin && <Link href="/admin">Admin</Link>}
               </div>
             )}
