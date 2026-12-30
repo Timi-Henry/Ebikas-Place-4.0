@@ -21,7 +21,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { BrandMark } from "@/components/brand-mark";
 import { useOverlayDialog } from "@/components/use-overlay-dialog";
 import { useCart } from "@/components/cart-provider";
-import { businessInfo, primaryCategoryLinks } from "@/lib/business-info";
+import { DepartmentMenu, MobileDepartments } from "@/components/department-menu";
+import { businessInfo } from "@/lib/business-info";
 
 const CartDrawer = dynamic(() => import("@/components/cart-drawer").then((module) => module.CartDrawer), { ssr: false });
 const OrdersDrawer = dynamic(() => import("@/components/orders-drawer").then((module) => module.OrdersDrawer), { ssr: false });
@@ -52,7 +53,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
   const mobileSearchTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileDialogRef = useOverlayDialog<HTMLDivElement>(mobileOpen, () => setMobileOpen(false));
   const { count, wishlistCount } = useCart();
-  const { openUserProfile } = useClerk();
+  const { openUserProfile, signOut } = useClerk();
   const { isSignedIn, isLoaded, user } = useUser();
   const publicMetadata = user?.publicMetadata as { role?: string; admin?: boolean } | undefined;
   const metadataAdmin = publicMetadata?.role === "admin" || publicMetadata?.admin === true;
@@ -103,7 +104,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
       <header className={"site-header " + (scrolled ? "site-header-scrolled" : "")}>
         <div className="commerce-top-strip">
           <div className="top-strip-inner">
-            <span className="top-strip-promise"><Truck size={14} /> {homepage ? "Lagos delivery  ·  Rider pickup available" : "Delivery within Lagos State"}</span>
+            <span className="top-strip-promise"><Truck size={14} /> {homepage ? "Delivery within Lagos　 · 　Pickup in Akowonjo" : "Delivery within Lagos State"}</span>
             <div className="top-strip-links">
               <a href={businessInfo.phoneHref}><Phone size={14} /> {businessInfo.phone}</a>
               <button type="button" onClick={() => setOrdersOpen(true)}><PackageCheck size={14} /> Track an order</button>
@@ -115,7 +116,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
         <nav className={`nav${mobileSearchOpen ? " nav-search-active" : ""}`} aria-label="Main navigation">
           <div className="nav-inner">
             <Link className="brand" href="/" aria-label="Ebika's Place home">
-              <BrandMark priority />
+              {homepage ? <span className="ep-mark" aria-hidden="true">E<i>P</i></span> : <BrandMark priority />}
               <span className="brand-copy">
                 <strong>Ebika’s <b>Place</b></strong>
                 <small>{businessInfo.tagline}</small>
@@ -124,9 +125,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
 
             {homepage && !mobileSearchOpen && (
               <div className="ep-departments">
-                <Link href="/shop">Shop all</Link>
-                {primaryCategoryLinks.map(link => <Link key={link.value} href={link.href}>{link.label}</Link>)}
-                {isAdmin && <Link href="/admin">Admin</Link>}
+                <DepartmentMenu />
               </div>
             )}
             <form
@@ -170,7 +169,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
                 <span className="nav-action-icon"><Search size={20} /></span>
                 <small>Search</small>
               </button>
-              <ThemeToggle className="nav-action nav-theme-action" />
+              {!homepage && <ThemeToggle className="nav-action nav-theme-action" />}
               <button className="nav-action wishlist-nav-action" type="button" onClick={() => setWishlistOpen(true)} aria-label="Open wishlist">
                 <span className="nav-action-icon">
                   <Heart size={20} />
@@ -184,12 +183,23 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
               </button>
               <button className="nav-action cart-nav-action" type="button" onClick={() => setCartOpen(true)} aria-label="Open cart">
                 <span className="nav-action-icon">
-                  <ShoppingBag size={21} />
+                  {homepage ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                      <path d="M5 7h14l2 13q0 2-2 2H5q-2 0-2-2L5 7Z M8 7V6a4 4 0 0 1 8 0v1" />
+                    </svg>
+                  ) : <ShoppingBag size={21} />}
                   {count > 0 ? <b>{count}</b> : null}
                 </span>
                 <small>Cart</small>
               </button>
-              {isLoaded && !isSignedIn ? (
+              {homepage ? (
+                <button className="nav-action ep-account" type="button" aria-label="Open account menu" onClick={() => setMobileOpen(true)}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+                    <circle cx="12" cy="7" r="4.5" />
+                    <path d="M3 21a9 8 0 0 1 18 0Z" />
+                  </svg>
+                </button>
+              ) : isLoaded && !isSignedIn ? (
                 <SignInButton mode="modal">
                   <button className="nav-action account-nav-action" type="button" aria-label="Sign in">
                     <span className="nav-action-icon"><UserRound size={20} /></span>
@@ -197,7 +207,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
                   </button>
                 </SignInButton>
               ) : null}
-              {isLoaded && isSignedIn ? (
+              {!homepage && isLoaded && isSignedIn ? (
                 <div className="nav-user-wrap" aria-label="Account menu">
                   <AccountUserButton />
                   <small>Account</small>
@@ -221,9 +231,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
               <Link className="department-nav-all" href="/shop">
                 <Grid2X2 size={16} /> All products
               </Link>
-              {primaryCategoryLinks.map((link) => (
-                <Link href={link.href} key={link.value}>{link.label}</Link>
-              ))}
+              {!homepage && <DepartmentMenu />}
               <span className="department-nav-divider" />
               {utilityLinks.slice(1, 4).map((link) => (
                 <Link className="department-nav-offer" href={link.href} key={link.href}>{link.label}</Link>
@@ -318,6 +326,12 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
                       <ThemeToggle className="mobile-nav-theme-row">
                         <span><strong>Appearance</strong><small>Switch light or dark mode</small></span>
                       </ThemeToggle>
+                      {isSignedIn && (
+                        <button type="button" className="mobile-nav-theme-row" onClick={() => {
+                          setMobileOpen(false);
+                          void signOut();
+                        }}>Sign out</button>
+                      )}
                     </div>
                   </section>
 
@@ -334,11 +348,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
                         <Grid2X2 size={17} />
                         <span>All products</span>
                       </Link>
-                      <div>
-                        {primaryCategoryLinks.map((link) => (
-                          <Link href={link.href} key={"mobile-" + link.value} onClick={() => setMobileOpen(false)}>{link.label}</Link>
-                        ))}
-                      </div>
+                      <MobileDepartments dismiss={() => setMobileOpen(false)} />
                     </div>
                   </section>
 

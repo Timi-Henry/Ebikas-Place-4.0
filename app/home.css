@@ -4,7 +4,7 @@
   min-height: 100vh;
 }
 [data-theme="dark"] .ep-home { --paper:#101010; --ink:#f8f8f8; --line:#343434; --sale:#ff998e; --quiet:#1d1d1d; --focus:#9fc0ff }
-.ep-home .site-header { position: sticky; top: 0; background: var(--paper); border: none; box-shadow: none }
+.ep-home .site-header { position: sticky; top: 0; background:#050505; border: none; box-shadow: none }
 .ep-home .commerce-top-strip { background: #101010; display: block; color: white }
 .ep-home .top-strip-inner, .ep-home .nav-inner {
   display: flex; justify-content: space-between; align-items:center; width: 92%; max-width: none;
@@ -12,9 +12,27 @@
 }
 .ep-home .top-strip-inner :is(a,button,span) { color: white; font: 12px Arial,sans-serif }
 .ep-home .top-strip-links svg { display:none }
-.ep-home .nav { background: var(--paper); padding: 0; border: 0; box-shadow:none }
+.ep-home .nav { background:#050505; padding: 0; border: 0; box-shadow:none }
 .ep-home .nav-inner { height: 68px }
-.ep-home .brand-copy strong, .ep-home .brand-copy b { color: var(--ink); font-size: clamp(18px,2vw,30px); font-weight: 900; letter-spacing:-.05em }
+.ep-home .nav-inner .brand-mark { background:none; border:none; box-shadow:none; border-radius:0 }
+.ep-home .brand-copy { border-left:1px solid #a9a9a9; padding-left:14px }
+.ep-home .brand-copy strong, .ep-home .brand-copy b { color:white; font:400 clamp(18px,1.9vw,29px)/1 "Segoe UI",Arial,sans-serif; letter-spacing:.035em }
+.ep-home .nav-actions :is(.nav-action,.nav-action-icon,.nav-user-wrap) { color:white }
+.ep-home .top-strip-inner { justify-content:center; position:relative }
+.ep-home .top-strip-links { display:none }
+.ep-home .commerce-top-strip { border-bottom:1px solid #353535 }
+.ep-home .top-strip-promise svg { display:none }
+.ep-home .ep-department-menu { color:white; gap:clamp(22px,3vw,50px) }
+.ep-home .ep-department > button { color:white; font:400 clamp(15px,1.3vw,19px) "Segoe UI",Arial,sans-serif; height:68px }
+.ep-home .nav-actions .nav-action svg { stroke-width:1.6; width:23px; height:23px }
+.ep-home .nav-inner .nav-actions .nav-action { color:white }
+.ep-home .nav-inner .nav-actions .nav-action-icon { color:white }
+.ep-home .nav-inner .nav-actions .orders-nav-action { display:none }
+.ep-home .ep-mark { display:inline-flex; align-items:center; font:42px/1 "Times New Roman",serif; color:#edcb70; letter-spacing:-.2em; padding:0 10px 6px 0 }
+.ep-home .ep-mark i { font:inherit; margin-top:12px }
+.ep-home .nav-inner .brand { gap:16px }
+.ep-home .nav-inner .brand-copy { padding:1px 0 1px 18px }
+.ep-home .nav-inner .brand-copy strong,.ep-home .nav-inner .brand-copy b { font-weight:350 }
 .ep-home .nav-inner small, .ep-home .department-nav, .ep-home .orders-nav-action,
 .ep-home .nav:not(.nav-search-active) .market-search, .ep-home .nav-search-active .nav-actions { display:none }
 .ep-departments, .ep-home .nav-actions { display:flex; align-items:center; gap: clamp(12px,1.65vw,32px) }
@@ -26,7 +44,7 @@
 .ep-home .nav-actions { gap: 2px }
 .ep-home .nav-actions .nav-action small { display:none }
 .ep-home .nav-actions .nav-action { display:grid; place-items:center; padding:0; min-width:0; width:44px; height:44px; background:none; color:var(--ink); border:none }
-.ep-home .nav-actions :is(.orders-nav-action,.mobile-menu-trigger) { display:none }
+.ep-home .nav-actions .mobile-menu-trigger { display:none }
 .ep-home .cart-nav-action { order: 2 }
 .ep-home .nav-action-icon { background:none; border:none; color:var(--ink) }
 .ep-home .nav-search-active .market-search { display:flex; flex:1; max-width:800px }
@@ -37,16 +55,29 @@
 .ep-home .nav-inner,.ep-home .top-strip-inner,.ep-block { max-width:1440px }
 .ep-campaign {
   position:relative; display:grid; align-items:center; overflow:hidden; isolation:isolate;
-  min-height:clamp(260px,min(31vw,48svh),460px); background:#ff6000; color:#0b0b0b; text-decoration:none;
+  height:clamp(300px,min(36vw,53svh),560px); background:#050505; color:white; text-decoration:none;
 }
-.ep-campaign img { object-fit:contain; object-position:70% center; z-index:-1; mask-image:linear-gradient(90deg,transparent 0%,black 24%,black 89%,transparent 100%) }
-.ep-message { width:min(92%,1440px); margin:auto; display:grid; justify-items:start; gap:clamp(14px,2vw,28px) }
-.ep-message em {
-  font:400 clamp(68px,min(9vw,14svh),136px)/.93 Impact,"Arial Black",sans-serif;
-  text-transform:uppercase; letter-spacing:.005em; transform:skew(-6deg) scaleX(.94); transform-origin:left;
+.ep-hero { position:relative }
+.ep-next {
+  position:absolute; bottom:5%; right:3%; display:flex; align-items:center; gap:14px;
+  min-height:44px; padding:0 6px; color:white; background:none; border:0;
+  font:16px "Segoe UI",sans-serif; cursor:pointer; text-shadow:0 1px 4px black;
 }
-.ep-message span { display:inline-flex; gap:7px; align-items:center; background:#101010; color:white; border-radius:40px; padding:13px 24px; font:700 17px/1 Arial,sans-serif; letter-spacing:0 }
-.ep-campaign:hover .ep-message span { background:white; color:black }
+.ep-next:hover { color:#edcb70 }
+.ep-campaign-art {
+  position:absolute; bottom:0; left:64%; transform:translateX(-50%); height:100%; aspect-ratio:1.5;
+  z-index:-1; mask-image:linear-gradient(90deg,transparent,black 16%,black 88%,transparent);
+}
+.ep-campaign-art img { object-fit:cover }
+@media(min-width:681px) {
+  .ep-home .top-strip-inner { height:35px }
+  .ep-home .top-strip-inner span { font-size:14px }
+}
+.ep-message { width:min(88%,1380px); margin:auto; display:grid; justify-items:start; color:white }
+.ep-message em { font:300 clamp(42px,5.85vw,88px)/1.15 "Segoe UI Light","Segoe UI",sans-serif; letter-spacing:-.015em }
+.ep-message em::after { content:""; background:#d8b44d; display:block; width:55%; height:2px; margin:6% 0 3% }
+.ep-message span { display:flex; align-items:center; gap:8px; min-height:44px; font:400 clamp(16px,1.65vw,24px)/1.2 "Segoe UI",Arial,sans-serif; letter-spacing:0 }
+.ep-campaign:hover .ep-message span { color:#f9c80e }
 .ep-home .ep-strip { padding-inline:max(4%, (100% - 1440px)/2) }
 .ep-strip { display:flex; gap:10px; overflow:auto; white-space:nowrap; padding:16px 4% 0; scrollbar-width:none }
 .ep-strip a { border:1px solid var(--line); border-radius:28px; padding:0 16px; min-height:44px }
@@ -65,14 +96,14 @@
 .ep-block img { object-fit:cover }
 .ep-categories svg,.ep-story svg { vertical-align:middle }
 .ep-home .ep-products .retail-card { display:block; height:auto; min-height:0; border:none; border-radius:0; box-shadow:none; background:none; padding:0; aspect-ratio:auto }
-.ep-home .ep-products .retail-card-photo { position:relative; width:100%; height:auto; aspect-ratio:1; border-radius:5px; overflow:hidden; inset:auto }
+.ep-home .ep-products .retail-card-photo { position:relative; width:100%; height:auto; aspect-ratio:1.08; border-radius:0; overflow:hidden; inset:auto }
 .ep-home .retail-card .retail-card-link { position:static; display:block; padding:0; text-decoration:none }
 .ep-home .retail-card .retail-card-link::after { content:""; position:absolute; inset:0; z-index:2 }
 .ep-home .ep-products .retail-card-content { position:static; padding:10px 0 0; background:none; backdrop-filter:none; min-height:0; text-shadow:none; display:grid; gap:4px }
 .ep-home .ep-products :is(.retail-card-photo,.retail-card-content,.retail-card-link,.retail-card)::before,
 .ep-home .ep-products :is(.retail-card-photo,.retail-card-content,.retail-card)::after,
 .ep-home .retail-card-detail { display:none }
-.ep-home .ep-products .product-title { font: 16px/1.3 Arial,sans-serif; color:var(--ink); margin:0; letter-spacing:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; height:2.6em; overflow:hidden; white-space:normal }
+.ep-home .ep-products .product-title { font: 16px/1.3 Arial,sans-serif; color:var(--ink); margin:0; letter-spacing:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; max-height:2.6em; overflow:hidden; white-space:normal }
 .ep-home .ep-products .retail-card-prices { display:flex; flex-wrap:wrap; align-items:baseline; gap:7px; margin:0 }
 .ep-home .ep-products .retail-card-prices strong { color:var(--ink); font:bold 18px/1.35 Arial,sans-serif }
 .ep-home .ep-products .retail-card-prices del { color:var(--ink); opacity:.74; font-size:14px }
@@ -83,7 +114,7 @@
 .ep-categories a:nth-child(3n) img { transform-origin:right top }
 .ep-categories a:nth-child(4) img { transform-origin:left bottom }
 .ep-categories a:nth-child(6) img { transform-origin:right bottom }
-.ep-home .ep-products .product-fav { z-index:4; background:white; color:#111; border-radius:50% }
+.ep-home .ep-products .product-fav { z-index:4; background:transparent; color:#111; box-shadow:none; border:none; filter:drop-shadow(0 0 2px white) }
 .ep-home .ep-products .product-fav.active { color:#b41c16 }
 .ep-story { display:grid; grid-template-columns:1fr 1fr; align-items:center; background:#101010; color:white; text-decoration:none }
 .ep-story span { aspect-ratio:1.8; margin:0; border-radius:0 }
@@ -97,7 +128,7 @@
 .ep-home .site-footer { background:#101010; color:white; padding:4%; margin:0; width:100%; max-width:none; border-radius:0 }
 .ep-home .site-footer :is(a,span,p,h3,h4,strong,b,small) { color:white }
 @media(max-width:1100px) {
-  .ep-departments { display:none }
+  .ep-departments,.ep-home .top-strip-links,.ep-home .nav-inner .nav-actions :is(.ep-account,.wishlist-nav-action) { display:none }
   .ep-home .nav-inner { position:relative }
   .ep-home .nav-inner .nav-actions { position:static; transform:none }
   .ep-home .nav-actions .mobile-menu-trigger { display:grid; position:absolute; left:0; right:auto; top:50%; transform:translateY(-50%) }
@@ -114,12 +145,15 @@
   .ep-home .nav-inner .brand-mark { width:28px; height:28px }
   .ep-home .nav-inner .brand-copy { display:block }
   .ep-home .brand-copy :is(strong,b) { font-size:clamp(14px,4vw,22px) }
-  .ep-campaign { min-height:clamp(184px,52vw,272px) }
-  .ep-campaign img { object-fit:cover; object-position:78% center; mask-image:none }
-  .ep-message { gap:14px }
-  .ep-message em { font-size:clamp(38px,12vw,60px); transform:skew(-5deg) scaleX(.9) }
-  .ep-message span { padding:10px 12px; gap:2px; font-size:12px; min-height:44px }
-  .ep-message svg { width:14px; height:14px }
+  .ep-home .brand-copy { padding-left:7px }
+  .ep-campaign { height:auto; display:block }
+  .ep-campaign-art { display:block; position:relative; left:auto; transform:none; width:100%; height:auto; mask-image:linear-gradient(#000 85%,transparent) }
+  .ep-next { bottom:8px; font-size:13px; gap:8px }
+  .ep-next svg { width:18px }
+  .ep-message { margin:-6px auto 0; padding-bottom:8px; width:92% }
+  .ep-message em { font-size:clamp(30px,8vw,44px) }
+  .ep-message span { font-size:14px }
+  .ep-message svg { width:17px }
   .ep-home .nav-inner .brand .brand-mark { min-width:28px; flex:0 0 28px }
   .ep-home .nav-inner .brand .brand-mark img { object-fit:contain }
   .ep-home .ep-products .product-title { font-size:14px }
@@ -168,27 +202,13 @@
   .ep-home .site-footer-grid :is(.footer-brand,.footer-location) { grid-column:1/-1 }
 }
 @media(max-width:389px) {
-  .ep-home .nav-inner .brand-copy { display:none }
-  .ep-campaign img { object-position:70% center; mask-image:linear-gradient(to right,transparent,#000 28%) }
-  .ep-message span { padding-inline:9px }
+  .ep-home .nav-inner .brand-copy { padding-left:6px }
+  .ep-home .nav-inner .brand-copy :is(strong,b) { font-size:14px; letter-spacing:0 }
 }
 @media(prefers-reduced-motion:reduce) {
   .ep-home .featured-track { transition:none }
 }
 .ep-loading { min-height:65vh; padding:32px; background:var(--quiet) }
-.ep-feature { position:relative; background:var(--quiet); border-radius:6px }
-.ep-feature > a { display:grid; grid-template-columns:44% 1fr; text-decoration:none; color:inherit }
-.ep-feature-image { position:relative; overflow:hidden; background:#eeeae5; border-radius:6px 0 0 6px }
-.ep-feature-image img { object-fit:contain }
-.ep-details { display:grid; align-content:center; justify-items:start; gap:12px; padding:36px 58px 36px 9%; font-size:15px; overflow-wrap:anywhere; min-width:0 }
-.ep-details small { font:bold 12px Arial,sans-serif; text-transform:uppercase; letter-spacing:.12em }
-.ep-details h2 { font-size:clamp(26px,3.6vw,56px) }
-.ep-price { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; font-variant-numeric:tabular-nums }
-.ep-price strong { font-size:24px }
-.ep-price del { color:var(--sale) }
-.ep-details b { display:inline-flex; align-items:center; gap:8px; padding:0 18px; margin-top:8px; min-height:44px; background:#f9c80e; color:#121212; border-radius:8px }
-.ep-feature .product-fav { position:absolute; top:8px; right:8px; width:44px; height:44px; border-radius:50%; background:var(--paper); color:var(--ink); border:0 }
-.ep-feature .product-fav.active { color:var(--sale) }
 .ep-local p { margin:6px 0 0; color:inherit; line-height:1.5 }
 .ep-local a { display:flex; align-items:center; min-height:44px; gap:6px; font-weight:bold }
 .ep-products[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -202,24 +222,44 @@
   .ep-products[data-count] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 12px }
   .ep-home .retail-card .retail-card-badge-sample { top:auto; bottom:6px; left:6px; background:#141414; color:white }
   .ep-home .ep-products .retail-card .product-fav { right:4px }
-  .ep-feature > a { grid-template-columns:39% 1fr }
-  .ep-feature .product-fav { right:auto; left:4px; top:4px }
-  .ep-details { gap:7px; padding:20px 12px; font-size:13px }
-  .ep-details h2 { font-size:clamp(20px,6vw,30px) }
-  .ep-details small { font-size:10px }
-  .ep-price strong { font-size:17px }
-  .ep-details b { margin-top:4px; padding:0 12px }
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .ep-feature img,.ep-home .ep-products .retail-card-photo img,.ep-categories span { transition:scale 280ms cubic-bezier(.4,0,.2,1) }
-  .ep-feature a:hover img,.ep-home .ep-products article:hover img,.ep-categories a:hover span { scale:1.025 }
+  .ep-home .ep-products .retail-card-photo img,.ep-categories span { transition:scale 280ms cubic-bezier(.4,0,.2,1) }
+  .ep-home .ep-products article:hover img,.ep-categories a:hover span { scale:1.025 }
 }
-@media(min-width:960px) {
-  .ep-home .ep-products[data-count="2"] .retail-card {
-    display:grid; grid-template-columns:42% 1fr; align-items:center; background:var(--quiet); border-radius:6px;
-  }
-  .ep-home .ep-products[data-count="2"] .retail-card-content { padding:48px 8% 28px; gap:12px }
-  .ep-home .ep-products[data-count="2"] .product-title { font-size:clamp(20px,2vw,32px); font-weight:bold; height:auto; letter-spacing:-.04em }
-  .ep-home .ep-products[data-count="2"] .retail-card-detail { display:flex; font-size:14px; color:var(--ink) }
-  .ep-home .ep-products[data-count="2"] .retail-card-prices strong { font-size:22px }
+.ep-home #featured { display:grid; grid-template-columns:18% minmax(0,1fr); gap:3%; align-items:start; margin-top:clamp(20px,2.5vw,40px); margin-bottom:0 }
+.ep-collection nav h2 { font:300 clamp(24px,2.6vw,40px)/1.1 "Segoe UI Light","Segoe UI",sans-serif; letter-spacing:-.04em; margin-bottom:20px }
+.ep-collection nav a { display:flex; align-items:center; min-height:44px; border-bottom:1px solid #888; color:inherit; text-decoration:none; font:400 16px "Segoe UI",Arial,sans-serif }
+.ep-collection nav a:hover { text-decoration:underline; text-underline-offset:4px }
+.ep-collection .ep-products { grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+.ep-collection .ep-products[data-count="2"] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+@media(max-width:680px) {
+  .ep-collection .ep-products[data-count] { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .ep-collection .ep-products > :nth-child(3) { display:none }
+}
+.ep-home .ep-products .product-fav svg { width:21px; height:21px }
+.ep-home .ep-products .retail-card-badge-sale { background:#ad150b; color:white; border-radius:2px }
+.ep-home .ep-products .retail-card-photo { background:#ecebe9 }
+.ep-home .ep-products .retail-card-content { gap:2px }
+.ep-home .ep-strip { padding-top:24px }
+@media (max-width:680px) {
+  .ep-home .ep-mark { font-size:28px; padding-right:6px }
+  .ep-home .ep-mark i { margin-top:8px }
+  .ep-home .nav-inner .brand-copy { padding-left:8px }
+  .ep-home .nav-inner .brand-copy :is(strong,b) { font-size:clamp(14px,4.5vw,20px); letter-spacing:0 }
+}
+@media(max-width:319px) {
+  .ep-home .nav-inner .brand-copy { display:none }
+}
+@media(max-width:900px) {
+  .ep-home #featured { display:block }
+  .ep-collection nav h2 { margin:0 }
+  .ep-collection nav div { display:flex; gap:18px; justify-content:space-between; border-bottom:1px solid #888; margin:4px 0 18px; overflow:auto; scrollbar-width:none }
+  .ep-collection nav a { border:0; font-size:14px; flex-shrink:0 }
+}
+@media(max-width:680px) {
+  .ep-home .nav-actions .orders-nav-action { display:none }
+  .ep-collection nav div { gap:9px }
+  .ep-collection nav a { font-size:clamp(12px,3.4vw,15px) }
+  .ep-home .ep-products .retail-card-photo { aspect-ratio:1 }
 }

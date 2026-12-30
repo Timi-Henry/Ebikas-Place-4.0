@@ -2994,6 +2994,9 @@ textarea:focus-visible, summary:focus-visible {
   .department-nav-inner { gap: 22px; }
   .department-nav-inner .department-nav-divider, .department-nav-inner .department-nav-offer,
   .department-nav-inner .department-nav-admin { display: none; }
+}
+/* The homepage also opens this account and navigation drawer on desktop. */
+@media screen {
   .mobile-nav-backdrop {
     position: fixed;
     inset: 0;
@@ -3225,6 +3228,8 @@ textarea:focus-visible, summary:focus-visible {
   .mobile-nav-support-section .mobile-help-card span { display: flex; min-width: 0; flex-direction: column; }
   .mobile-nav-support-section .mobile-help-card strong { font-size: 11px; }
   .mobile-nav-support-section .mobile-help-card small { margin-top: 2px; font-size: 9px; }
+}
+@media (max-width: 760px) {
 
   .market-hero {
     width: calc(100% - 20px);
