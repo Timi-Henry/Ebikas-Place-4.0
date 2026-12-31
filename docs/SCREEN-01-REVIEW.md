@@ -4,6 +4,8 @@ Reference: [Design bible](DESIGN-BIBLE.md). Status: local review, not approved f
 
 ## Chelsea revision — awaiting visual approval
 
+The homepage owns its masthead, search, menu drawer, merchandise cards, deal rail and footer. It no longer renders Nav, ProductCard, ProductCarousel or Footer. Other pages retain those components until separately approved. Shared services include Clerk, product data, taxonomy, theme, wishlist and shopping drawers. Keep catalogue image corrections and production authentication configuration separate from layout changes.
+
 - B means the dark Chelsea campaign, EP wordmark, announcement, six navigation labels, outlined controls and collection sidebar. C means the lighter Off Duty cards only. The Lagos Edit is excluded. This supersedes the initial Fresh Kicks direction.
 - A single campaign area has a manual next button, no timed rotation. Product cards use real inventory and photos, never campaign art as a substitute. Keep display-only products separate.
 - [Nike](https://www.nike.com/za/) grouped links under Men on hover in Edge. [ASOS](https://www.asos.com/men/) and [Farfetch](https://www.farfetch.com/gh/shopping/women/items.aspx) provided navigation structure references only. Use local taxonomy, prioritize the selected family, retain audience where applicable, and keep all departments accessible. Allow 100 ms hover intent and 200 ms exit grace, ArrowDown to enter, Escape to close, expandable sections on phones.

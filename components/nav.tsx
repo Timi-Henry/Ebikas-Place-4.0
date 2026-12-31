@@ -13,7 +13,7 @@ import {
   UserRound,
   X
 } from "lucide-react";
-import { SignInButton, UserButton, useClerk, useUser } from "@clerk/nextjs";
+import { SignInButton, UserButton, useClerk } from "@clerk/nextjs";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -22,6 +22,7 @@ import { BrandMark } from "@/components/brand-mark";
 import { useOverlayDialog } from "@/components/use-overlay-dialog";
 import { useCart } from "@/components/cart-provider";
 import { DepartmentMenu, MobileDepartments } from "@/components/department-menu";
+import { useStoreNavigation } from "./use-store-navigation";
 import { businessInfo } from "@/lib/business-info";
 
 const CartDrawer = dynamic(() => import("@/components/cart-drawer").then((module) => module.CartDrawer), { ssr: false });
@@ -40,7 +41,7 @@ function AccountUserButton() {
   return <UserButton />;
 }
 
-export function Nav({ homepage = false }: { homepage?: boolean }) {
+export function Nav() {
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [ordersOpen, setOrdersOpen] = useState(false);
@@ -48,28 +49,12 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [verifiedAdminUserId, setVerifiedAdminUserId] = useState<string | null>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement>(null);
   const mobileSearchTriggerRef = useRef<HTMLButtonElement>(null);
   const mobileDialogRef = useOverlayDialog<HTMLDivElement>(mobileOpen, () => setMobileOpen(false));
   const { count, wishlistCount } = useCart();
   const { openUserProfile, signOut } = useClerk();
-  const { isSignedIn, isLoaded, user } = useUser();
-  const publicMetadata = user?.publicMetadata as { role?: string; admin?: boolean } | undefined;
-  const metadataAdmin = publicMetadata?.role === "admin" || publicMetadata?.admin === true;
-  const isAdmin = metadataAdmin || Boolean(user?.id && verifiedAdminUserId === user.id);
-
-  useEffect(() => {
-    if (!isLoaded || !isSignedIn || !user?.id || metadataAdmin) return;
-    const controller = new AbortController();
-    fetch("/api/admin/access", { cache: "no-store", signal: controller.signal })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        if (data?.isAdmin) setVerifiedAdminUserId(user.id);
-      })
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [isLoaded, isSignedIn, metadataAdmin, user?.id]);
+  const { isSignedIn, isLoaded, user, isAdmin, submitSearch } = useStoreNavigation();
 
   useEffect(() => {
     const updateScrolled = () => setScrolled(window.scrollY > 24);
@@ -77,16 +62,6 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
     window.addEventListener("scroll", updateScrolled, { passive: true });
     return () => window.removeEventListener("scroll", updateScrolled);
   }, []);
-
-  function submitSearch() {
-    const query = searchQuery.trim();
-    setMobileSearchOpen(false);
-    if (isAdmin && /^[a-f\d]{24}$/i.test(query)) {
-      window.location.href = "/products/" + query;
-      return;
-    }
-    window.location.href = query ? "/shop?search=" + encodeURIComponent(query) : "/shop";
-  }
 
   function openMobileSearch() {
     setMobileOpen(false);
@@ -104,7 +79,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
       <header className={"site-header " + (scrolled ? "site-header-scrolled" : "")}>
         <div className="commerce-top-strip">
           <div className="top-strip-inner">
-            <span className="top-strip-promise"><Truck size={14} /> {homepage ? "Delivery within Lagos　 · 　Pickup in Akowonjo" : "Delivery within Lagos State"}</span>
+            <span className="top-strip-promise"><Truck size={14} /> Delivery within Lagos State</span>
             <div className="top-strip-links">
               <a href={businessInfo.phoneHref}><Phone size={14} /> {businessInfo.phone}</a>
               <button type="button" onClick={() => setOrdersOpen(true)}><PackageCheck size={14} /> Track an order</button>
@@ -116,24 +91,20 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
         <nav className={`nav${mobileSearchOpen ? " nav-search-active" : ""}`} aria-label="Main navigation">
           <div className="nav-inner">
             <Link className="brand" href="/" aria-label="Ebika's Place home">
-              {homepage ? <span className="ep-mark" aria-hidden="true">E<i>P</i></span> : <BrandMark priority />}
+              <BrandMark priority />
               <span className="brand-copy">
                 <strong>Ebika’s <b>Place</b></strong>
                 <small>{businessInfo.tagline}</small>
               </span>
             </Link>
 
-            {homepage && !mobileSearchOpen && (
-              <div className="ep-departments">
-                <DepartmentMenu />
-              </div>
-            )}
             <form
               className={"market-search " + (mobileSearchOpen ? "market-search-mobile-open" : "")}
               role="search"
               onSubmit={(event) => {
                 event.preventDefault();
-                submitSearch();
+                setMobileSearchOpen(false);
+                submitSearch(searchQuery);
               }}
             >
               <label className="sr-only" htmlFor="site-search">Search Ebika’s Place</label>
@@ -169,7 +140,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
                 <span className="nav-action-icon"><Search size={20} /></span>
                 <small>Search</small>
               </button>
-              {!homepage && <ThemeToggle className="nav-action nav-theme-action" />}
+              <ThemeToggle className="nav-action nav-theme-action" />
               <button className="nav-action wishlist-nav-action" type="button" onClick={() => setWishlistOpen(true)} aria-label="Open wishlist">
                 <span className="nav-action-icon">
                   <Heart size={20} />
@@ -183,23 +154,12 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
               </button>
               <button className="nav-action cart-nav-action" type="button" onClick={() => setCartOpen(true)} aria-label="Open cart">
                 <span className="nav-action-icon">
-                  {homepage ? (
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                      <path d="M5 7h14l2 13q0 2-2 2H5q-2 0-2-2L5 7Z M8 7V6a4 4 0 0 1 8 0v1" />
-                    </svg>
-                  ) : <ShoppingBag size={21} />}
+                  <ShoppingBag size={21} />
                   {count > 0 ? <b>{count}</b> : null}
                 </span>
                 <small>Cart</small>
               </button>
-              {homepage ? (
-                <button className="nav-action ep-account" type="button" aria-label="Open account menu" onClick={() => setMobileOpen(true)}>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                    <circle cx="12" cy="7" r="4.5" />
-                    <path d="M3 21a9 8 0 0 1 18 0Z" />
-                  </svg>
-                </button>
-              ) : isLoaded && !isSignedIn ? (
+              {isLoaded && !isSignedIn ? (
                 <SignInButton mode="modal">
                   <button className="nav-action account-nav-action" type="button" aria-label="Sign in">
                     <span className="nav-action-icon"><UserRound size={20} /></span>
@@ -207,7 +167,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
                   </button>
                 </SignInButton>
               ) : null}
-              {!homepage && isLoaded && isSignedIn ? (
+              {isLoaded && isSignedIn ? (
                 <div className="nav-user-wrap" aria-label="Account menu">
                   <AccountUserButton />
                   <small>Account</small>
@@ -231,7 +191,7 @@ export function Nav({ homepage = false }: { homepage?: boolean }) {
               <Link className="department-nav-all" href="/shop">
                 <Grid2X2 size={16} /> All products
               </Link>
-              {!homepage && <DepartmentMenu />}
+              <DepartmentMenu />
               <span className="department-nav-divider" />
               {utilityLinks.slice(1, 4).map((link) => (
                 <Link className="department-nav-offer" href={link.href} key={link.href}>{link.label}</Link>

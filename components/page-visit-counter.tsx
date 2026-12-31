@@ -57,9 +57,9 @@ export function PageVisitCounter() {
   const formattedCount = count === null ? "—" : visitNumberFormatter.format(count);
 
   return (
-    <section className="home-visit-counter section-frame reveal" aria-label="Total site visits">
-      <span className="home-visit-label">Total site visits</span>
-      <strong className="home-visit-total" aria-live="polite">{formattedCount}</strong>
+    <section className="ep-count" aria-label="Total site visits">
+      <span>Total site visits</span>
+      <strong aria-live="polite">{formattedCount}</strong>
       <span className="sr-only">
         {count === null ? "Loading visit total" : "Recorded site visits"}
       </span>

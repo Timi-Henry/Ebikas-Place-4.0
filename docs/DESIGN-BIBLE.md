@@ -4,6 +4,8 @@
 
 ## Review sequence
 
+Replace each screen in place. Remove its old markup, styles and variant switches instead of hiding them under new selectors. Keep other routes working until their own migration. Share data models, authentication, commerce actions and accessibility behavior, not the retired page layout. Test direct load, navigation away and back, mobile and desktop, and both themes. Homepage reference: Chelsea header and campaign, Off Duty cards.
+
 1. Homepage: campaign → orderable inventory → departments → relevant editorial/deals → clearly marked samples → service and footer. A second campaign needs separate approval.
 2. Discovery: category listing, search, sort, filters and no results.
 3. Product: gallery, variants, rating, out of stock and display-only states.

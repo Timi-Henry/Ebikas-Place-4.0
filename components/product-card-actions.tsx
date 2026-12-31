@@ -19,14 +19,15 @@ function toCartProduct(product: ProductCardActionProduct): Product {
   };
 }
 
-export function ProductCardActions({ product }: { product: ProductCardActionProduct }) {
+export function ProductCardActions({ product, className = "product-fav" }: { product: ProductCardActionProduct; className?: string }) {
   const { isWishlisted, toggleWishlist } = useCart();
   const wishlisted = isWishlisted(product.id);
 
   return (
     <>
       <button
-        className={`product-fav ${wishlisted ? "active" : ""}`}
+        className={className + (wishlisted ? " active" : "")}
+        aria-pressed={wishlisted}
         type="button"
         onClick={() => toggleWishlist(toCartProduct(product))}
         aria-label={`${wishlisted ? "Remove" : "Save"} ${product.name} ${wishlisted ? "from" : "to"} wishlist`}
